@@ -1,9 +1,8 @@
-from app.database.models import SessionLocal, User
+from models import User
+from db_conn import session
 from datetime import date
 
 def seed_database():
-    session = SessionLocal()
-    
     if session.query(User).count() == 0:
         print("Seeding initial data...")
         

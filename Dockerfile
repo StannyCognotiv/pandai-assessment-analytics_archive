@@ -20,4 +20,5 @@ COPY app/ .
 RUN chmod +x setup.sh
 
 # Use the setup script as the container entrypoint
-CMD ["/bin/sh", "/app/setup.sh"]
+ENTRYPOINT ["/bin/sh", "/app/setup.sh"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]

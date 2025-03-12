@@ -16,8 +16,8 @@ alembic upgrade head
 
 # Seed database
 echo "Seeding database..."
-python seed_data.py
+python db/seed_data.py
 
 # Start the application
 echo "Starting the application..."
-exec python main.py  # 'exec' ensures it runs as PID 1 inside the container
+exec "$@"  # Pass control over to CMD in Dockerfile

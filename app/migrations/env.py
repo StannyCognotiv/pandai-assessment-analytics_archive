@@ -1,10 +1,10 @@
 import os
 from logging.config import fileConfig
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import pool
 from sqlalchemy import create_engine
 from alembic import context
 from dotenv import load_dotenv
-from app.database.models import Base  # Import your SQLAlchemy models
+from db.models import Base  
 
 # Load environment variables
 load_dotenv()
