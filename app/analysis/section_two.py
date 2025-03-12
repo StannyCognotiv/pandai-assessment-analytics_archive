@@ -1,7 +1,6 @@
 from scipy.stats import percentileofscore
 from typing import Dict
 import pandas as pd
-import numpy as np
 
 def calculate_percent_correct_stats_by_topic_subtopic(df: pd.DataFrame) -> Dict:
     """

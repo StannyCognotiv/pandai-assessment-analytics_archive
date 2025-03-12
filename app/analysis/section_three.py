@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 from typing import Dict, List, Tuple
 
-from section_one import (get_percent_correct_by_topic_subtopic)
+from analysis.section_one import get_percent_correct_by_topic_subtopic
 
 
 def get_weakest_subtopics(
