@@ -1,0 +1,470 @@
+{
+    "section_one": {
+        "overall_score_summary": {
+            "student_score": 101.0,
+            "overall_score": 192,
+            "score_percentage": 0.5260416666666666
+        },
+        "percent_correct": {
+            "by_topic_and_subtopic": {
+                "1": {
+                    "1": 0.63636,
+                    "2": 0.33333,
+                    "3": 0.55556
+                },
+                "2": {
+                    "1": 0.55556,
+                    "2": 0.44,
+                    "3": 0.47368
+                },
+                "3": {
+                    "1": 0.875,
+                    "2": 0.0,
+                    "3": 0.44444
+                },
+                "4": {
+                    "1": 0.61111,
+                    "2": 0.64286,
+                    "3": 0.76923
+                }
+            },
+            "by_complexity_and_type": {
+                "4": {
+                    "2": {
+                        "low_rem": 0.7,
+                        "low_apply": 0.6,
+                        "low_eval": 1.0,
+                        "med_rem": 0.7,
+                        "med_apply": 0.0,
+                        "med_eval": 1.0,
+                        "hi_rem": 1.0,
+                        "hi_apply": 1.0,
+                        "hi_eval": 0.0
+                    },
+                    "1": {
+                        "low_rem": null,
+                        "low_apply": 0.6,
+                        "low_eval": null,
+                        "med_rem": 0.6,
+                        "med_apply": 0.7,
+                        "med_eval": null,
+                        "hi_rem": 0.0,
+                        "hi_apply": 1.0,
+                        "hi_eval": null
+                    },
+                    "3": {
+                        "low_rem": 1.0,
+                        "low_apply": 0.7,
+                        "low_eval": 0.7,
+                        "med_rem": 1.0,
+                        "med_apply": null,
+                        "med_eval": null,
+                        "hi_rem": null,
+                        "hi_apply": null,
+                        "hi_eval": null
+                    }
+                },
+                "1": {
+                    "3": {
+                        "low_rem": 1.0,
+                        "low_apply": 0.5,
+                        "low_eval": null,
+                        "med_rem": 1.0,
+                        "med_apply": 0.0,
+                        "med_eval": 1.0,
+                        "hi_rem": null,
+                        "hi_apply": 1.0,
+                        "hi_eval": 0.5
+                    },
+                    "2": {
+                        "low_rem": 0.0,
+                        "low_apply": 0.8,
+                        "low_eval": 0.0,
+                        "med_rem": 0.2,
+                        "med_apply": null,
+                        "med_eval": 1.0,
+                        "hi_rem": null,
+                        "hi_apply": null,
+                        "hi_eval": null
+                    },
+                    "1": {
+                        "low_rem": 1.0,
+                        "low_apply": null,
+                        "low_eval": null,
+                        "med_rem": 1.0,
+                        "med_apply": null,
+                        "med_eval": 0.0,
+                        "hi_rem": 0.0,
+                        "hi_apply": 1.0,
+                        "hi_eval": null
+                    }
+                },
+                "3": {
+                    "3": {
+                        "low_rem": 0.0,
+                        "low_apply": 0.4,
+                        "low_eval": null,
+                        "med_rem": null,
+                        "med_apply": 0.5,
+                        "med_eval": null,
+                        "hi_rem": 1.0,
+                        "hi_apply": null,
+                        "hi_eval": 0.5
+                    },
+                    "2": {
+                        "low_rem": 0.0,
+                        "low_apply": 0.0,
+                        "low_eval": 0.0,
+                        "med_rem": null,
+                        "med_apply": null,
+                        "med_eval": 0.0,
+                        "hi_rem": null,
+                        "hi_apply": 0.0,
+                        "hi_eval": null
+                    },
+                    "1": {
+                        "low_rem": 0.0,
+                        "low_apply": null,
+                        "low_eval": null,
+                        "med_rem": 1.0,
+                        "med_apply": null,
+                        "med_eval": 1.0,
+                        "hi_rem": null,
+                        "hi_apply": 1.0,
+                        "hi_eval": null
+                    }
+                },
+                "2": {
+                    "1": {
+                        "low_rem": 0.5,
+                        "low_apply": 1.0,
+                        "low_eval": null,
+                        "med_rem": null,
+                        "med_apply": 0.7,
+                        "med_eval": null,
+                        "hi_rem": null,
+                        "hi_apply": null,
+                        "hi_eval": 0.0
+                    },
+                    "3": {
+                        "low_rem": 1.0,
+                        "low_apply": 0.5,
+                        "low_eval": null,
+                        "med_rem": null,
+                        "med_apply": null,
+                        "med_eval": 0.4,
+                        "hi_rem": 1.0,
+                        "hi_apply": 0.8,
+                        "hi_eval": 0.0
+                    },
+                    "2": {
+                        "low_rem": 0.2,
+                        "low_apply": null,
+                        "low_eval": 1.0,
+                        "med_rem": 0.0,
+                        "med_apply": null,
+                        "med_eval": 0.0,
+                        "hi_rem": 0.5,
+                        "hi_apply": 1.0,
+                        "hi_eval": 1.0
+                    }
+                }
+            }
+        },
+        "time_spent": {
+            "by_topic_and_subtopic": {
+                "1": {
+                    "1": 61.0,
+                    "2": 75.0,
+                    "3": 125.0
+                },
+                "2": {
+                    "1": 71.0,
+                    "2": 124.0,
+                    "3": 137.0
+                },
+                "3": {
+                    "1": 84.0,
+                    "2": 43.0,
+                    "3": 121.0
+                },
+                "4": {
+                    "1": 70.0,
+                    "2": 161.0,
+                    "3": 56.0
+                }
+            },
+            "by_complexity_and_type": {
+                "4": {
+                    "2": {
+                        "low_rem": 22,
+                        "low_apply": 17,
+                        "low_eval": 16,
+                        "med_rem": 7,
+                        "med_apply": 10,
+                        "med_eval": 29,
+                        "hi_rem": 3,
+                        "hi_apply": 24,
+                        "hi_eval": 33
+                    },
+                    "1": {
+                        "low_rem": null,
+                        "low_apply": 18,
+                        "low_eval": null,
+                        "med_rem": 28,
+                        "med_apply": 5,
+                        "med_eval": null,
+                        "hi_rem": 11,
+                        "hi_apply": 8,
+                        "hi_eval": null
+                    },
+                    "3": {
+                        "low_rem": 9,
+                        "low_apply": 28,
+                        "low_eval": 13,
+                        "med_rem": 6,
+                        "med_apply": null,
+                        "med_eval": null,
+                        "hi_rem": null,
+                        "hi_apply": null,
+                        "hi_eval": null
+                    }
+                },
+                "1": {
+                    "3": {
+                        "low_rem": 16,
+                        "low_apply": 18,
+                        "low_eval": null,
+                        "med_rem": 20,
+                        "med_apply": 19,
+                        "med_eval": 8,
+                        "hi_rem": null,
+                        "hi_apply": 20,
+                        "hi_eval": 24
+                    },
+                    "2": {
+                        "low_rem": 5,
+                        "low_apply": 27,
+                        "low_eval": 14,
+                        "med_rem": 28,
+                        "med_apply": null,
+                        "med_eval": 1,
+                        "hi_rem": null,
+                        "hi_apply": null,
+                        "hi_eval": null
+                    },
+                    "1": {
+                        "low_rem": 12,
+                        "low_apply": null,
+                        "low_eval": null,
+                        "med_rem": 5,
+                        "med_apply": null,
+                        "med_eval": 2,
+                        "hi_rem": 22,
+                        "hi_apply": 20,
+                        "hi_eval": null
+                    }
+                },
+                "3": {
+                    "3": {
+                        "low_rem": 15,
+                        "low_apply": 31,
+                        "low_eval": null,
+                        "med_rem": null,
+                        "med_apply": 31,
+                        "med_eval": null,
+                        "hi_rem": 15,
+                        "hi_apply": null,
+                        "hi_eval": 29
+                    },
+                    "2": {
+                        "low_rem": 11,
+                        "low_apply": 5,
+                        "low_eval": 2,
+                        "med_rem": null,
+                        "med_apply": null,
+                        "med_eval": 6,
+                        "hi_rem": null,
+                        "hi_apply": 19,
+                        "hi_eval": null
+                    },
+                    "1": {
+                        "low_rem": 34,
+                        "low_apply": null,
+                        "low_eval": null,
+                        "med_rem": 16,
+                        "med_apply": null,
+                        "med_eval": 20,
+                        "hi_rem": null,
+                        "hi_apply": 14,
+                        "hi_eval": null
+                    }
+                },
+                "2": {
+                    "1": {
+                        "low_rem": 40,
+                        "low_apply": 3,
+                        "low_eval": null,
+                        "med_rem": null,
+                        "med_apply": 11,
+                        "med_eval": null,
+                        "hi_rem": null,
+                        "hi_apply": null,
+                        "hi_eval": 17
+                    },
+                    "3": {
+                        "low_rem": 11,
+                        "low_apply": 35,
+                        "low_eval": null,
+                        "med_rem": null,
+                        "med_apply": null,
+                        "med_eval": 46,
+                        "hi_rem": 10,
+                        "hi_apply": 10,
+                        "hi_eval": 25
+                    },
+                    "2": {
+                        "low_rem": 37,
+                        "low_apply": null,
+                        "low_eval": 5,
+                        "med_rem": 25,
+                        "med_apply": null,
+                        "med_eval": 14,
+                        "hi_rem": 28,
+                        "hi_apply": 8,
+                        "hi_eval": 7
+                    }
+                }
+            }
+        },
+        "sw_analysis": {
+            "topic_bands": {
+                "percent_correct": {
+                    "band_one": [
+                        [
+                            "3",
+                            "1"
+                        ]
+                    ],
+                    "band_two": [
+                        [
+                            "1",
+                            "1"
+                        ],
+                        [
+                            "4",
+                            "1"
+                        ],
+                        [
+                            "4",
+                            "2"
+                        ],
+                        [
+                            "4",
+                            "3"
+                        ]
+                    ],
+                    "band_three": [
+                        [
+                            "1",
+                            "3"
+                        ],
+                        [
+                            "2",
+                            "1"
+                        ],
+                        [
+                            "2",
+                            "2"
+                        ],
+                        [
+                            "2",
+                            "3"
+                        ],
+                        [
+                            "3",
+                            "3"
+                        ]
+                    ],
+                    "band_four": [
+                        [
+                            "1",
+                            "2"
+                        ]
+                    ],
+                    "band_five": [
+                        [
+                            "3",
+                            "2"
+                        ]
+                    ]
+                }
+            },
+            "awareness_bands": {
+                "percent_correct": {
+                    "4": {
+                        "2": "med_eval",
+                        "1": "low_eval",
+                        "3": "low_eval"
+                    },
+                    "1": {
+                        "3": "med_apply",
+                        "2": "low_eval",
+                        "1": "low_apply"
+                    },
+                    "3": {
+                        "3": "low_eval",
+                        "2": "low_rem",
+                        "1": "med_rem"
+                    },
+                    "2": {
+                        "1": "low_rem",
+                        "3": "low_eval",
+                        "2": "med_rem"
+                    }
+                }
+            }
+        }
+    },
+    "section_three": {
+        "competencies": [
+            [
+                "3",
+                "2"
+            ],
+            [
+                "1",
+                "2"
+            ],
+            [
+                "2",
+                "2"
+            ],
+            [
+                "3",
+                "3"
+            ],
+            [
+                "2",
+                "3"
+            ]
+        ],
+        "skills": {
+            "name": "High Comprehension",
+            "methods": [
+                {
+                    "name": "Debate & Discussion",
+                    "desc": "Engage in structured debates or group discussions. Weigh opposing arguments, question assumptions, and defend positions based on evidence, sharpening critical thinking."
+                },
+                {
+                    "name": "Peer Review or Critique",
+                    "desc": "Evaluate classmates\u2019 or colleagues\u2019 work and provide constructive feedback. Assessing others\u2019 reasoning trains you to spot logical flaws and strengthen your own evaluative skills."
+                },
+                {
+                    "name": "Compare & Contrast",
+                    "desc": "Draw parallels and distinctions between similar or competing theories, concepts, or methods. Identifying subtle differences and similarities deepens your ability to judge merit and relevance."
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,36 @@
+import os
+import pdfkit
+from docxtpl import DocxTemplate
+from dotenv import load_dotenv
+from models import session, User
+
+load_dotenv()
+
+OUTPUT_DOC = "output"
+OUTPUT_PDF = 'output'
+
+def fetch_data():
+    """Fetch data using SQLAlchemy"""
+    user = session.query(User).first()
+    if user:
+        return {"name": user.name, "date": user.date.strftime("%Y-%m-%d"), "description": user.description}
+    return None
+
+def generate_docx(context):
+    """Generate a Word document"""
+    doc = DocxTemplate("test_template.docx")
+    doc.render(context)
+    doc.save(OUTPUT_DOC)
+
+def convert_to_pdf():
+    """Convert DOCX to PDF"""
+    pdfkit.from_file(OUTPUT_DOC, OUTPUT_PDF)
+
+if __name__ == "__main__":
+    data = fetch_data()
+    if data:
+        generate_docx(data)
+        convert_to_pdf()
+        print("PDF generated successfully!")
+    else:
+        print("No user data found.")
