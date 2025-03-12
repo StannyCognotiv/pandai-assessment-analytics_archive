@@ -1,13 +1,15 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, BackgroundTasks
 from psycopg2 import OperationalError
-from pydantic import BaseModel
 from sqlalchemy import text
+from app_types.responses import GenerateReportsResponse, GetReportResponse, HealthResponse
+from app_types.requests import GenerateReportsRequest
+from analysis.orchestrator import process_analytics 
 from db.db_conn import session
 from utils.log_utils import logger
 
 app = FastAPI()
 
-@app.get("/health")
+@app.get("/health", response_model=HealthResponse)
 def health_check():
     logger.info("Health check called")
     try:
@@ -17,7 +19,22 @@ def health_check():
         db_status = "Database connection failed"
 
     return {
-        "status": "Server is alive!",
+        "message": "Server is alive!",
         "database_connection_status": db_status
     }
 
+@app.post("/submit-data", response_model=GenerateReportsResponse)
+async def generate_reports(data: GenerateReportsRequest, background_tasks: BackgroundTasks):
+    logger.info(f"Queueing analysis for test with test ID {data.test_id}")
+    background_tasks.add_task(process_analytics, data.model_dump())
+    
+    return GenerateReportsResponse(
+        message="Report generation started successfully.",
+        status="SUCCESS",
+        test_id=data.test_id
+    )
+
+
+@app.get("/get-analytics/{student_id}/{test_id}", response_model=GetReportResponse)
+def get_analytics():
+    pass
