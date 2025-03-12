@@ -1,4 +1,5 @@
 import os
+import subprocess
 import pdfkit
 from docxtpl import DocxTemplate
 from dotenv import load_dotenv
@@ -6,8 +7,9 @@ from models import session, User
 
 load_dotenv()
 
-OUTPUT_DOC = "output"
-OUTPUT_PDF = 'output'
+OUTPUT_DOC = "output.docx"
+OUTPUT_PDF = 'output.pdf'
+
 
 def fetch_data():
     """Fetch data using SQLAlchemy"""
@@ -23,8 +25,18 @@ def generate_docx(context):
     doc.save(OUTPUT_DOC)
 
 def convert_to_pdf():
-    """Convert DOCX to PDF"""
-    pdfkit.from_file(OUTPUT_DOC, OUTPUT_PDF)
+    """Convert DOCX to PDF using LibreOffice (`soffice`) in headless mode"""
+    input_path = OUTPUT_DOC
+    output_dir = "."
+    
+    try:
+        subprocess.run(
+            ['soffice', '--headless', '--convert-to', 'pdf', '--outdir', output_dir, input_path],
+            check=True
+        )
+        print("PDF conversion successful!")
+    except subprocess.CalledProcessError as e:
+        print(f"Error converting DOCX to PDF: {e}")
 
 if __name__ == "__main__":
     data = fetch_data()

@@ -1,7 +1,11 @@
 # Use official Python image
 FROM python:3.11
 
-RUN apt-get update && apt-get install -y postgresql-client
+RUN apt-get update && apt-get install -y postgresql-client libreoffice libreoffice-writer
+
+# Set environment variables for LibreOffice
+ENV HOME=/tmp
+ENV PATH="/usr/bin:$PATH"
 
 # Set working directory
 WORKDIR /app

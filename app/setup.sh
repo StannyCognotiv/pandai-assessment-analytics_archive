@@ -10,15 +10,13 @@ done
 
 echo "Database is up - continuing..."
 
-# Check if the Alembic migrations folder exists and has files
-if [ ! -d "migrations/versions" ] || [ -z "$(ls -A migrations/versions)" ]; then
-    echo "No migrations found. Generating initial migration..."
-    alembic revision --autogenerate -m "Initial migration"
-fi
-
 # Apply database migrations
 echo "Applying database migrations..."
 alembic upgrade head
+
+# Seed database
+echo "Seeding database..."
+python seed_data.py
 
 # Start the application
 echo "Starting the application..."
