@@ -17,13 +17,27 @@ class AnalysisOrchestrator:
         self.data = assignment_data
         self.tmp_dir_name = f"{TMP_OUTPUT_DIR}_{datetime.now().strftime('%Y%m%d%H%M%S')}"
 
+    def create_tmp_dir(self):
+        if not os.path.exists(self.tmp_dir_name):
+            os.makedirs(self.tmp_dir_name)
+    
+    def cleanup_tmp_dir(self):
+        if os.path.exists(self.tmp_dir_name):
+            for file in os.listdir(self.tmp_dir_name):
+                file_path = os.path.join(self.tmp_dir_name, file)
+                try:
+                    if os.path.isfile(file_path):
+                        os.unlink(file_path)
+                except Exception as e:
+                    logger.error(f"Error deleting file: {e}")
+            os.removedirs(self.tmp_dir_name)
+
 
     def orchestrate_analysis(self):
         logger.info(f"Starting analysis for test")
         
         # Instantiate tmp dir for current run, ensuring unique dir for each run
-        if not os.path.exists(self.tmp_dir_name):
-            os.makedirs(self.tmp_dir_name)
+        self.create_tmp_dir()
 
         df = read_json_convert_to_df(self.data)
         section_one_dict = generate_section_one(df)
@@ -39,13 +53,4 @@ class AnalysisOrchestrator:
         logger.info(f"Analysis complete")
 
         # Cleanup tmp dir after analysis
-        if os.path.exists(self.tmp_dir_name):
-            # Empty directory
-            for file in os.listdir(self.tmp_dir_name):
-                file_path = os.path.join(self.tmp_dir_name, file)
-                try:
-                    if os.path.isfile(file_path):
-                        os.unlink(file_path)
-                except Exception as e:
-                    logger.error(f"Error deleting file: {e}")
-            os.removedirs(self.tmp_dir_name)
+        self.cleanup_tmp_dir()
