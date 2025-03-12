@@ -1,7 +1,8 @@
 import os
 import subprocess
 import pdfkit
-from docxtpl import DocxTemplate
+from docxtpl import DocxTemplate, InlineImage
+from docx.shared import Mm
 from dotenv import load_dotenv
 from models import session, User
 
@@ -9,6 +10,7 @@ load_dotenv()
 
 OUTPUT_DOC = "output.docx"
 OUTPUT_PDF = 'output.pdf'
+IMAGE_PATH = os.path.abspath("img.jpg")
 
 
 def fetch_data():
@@ -21,6 +23,7 @@ def fetch_data():
 def generate_docx(context):
     """Generate a Word document"""
     doc = DocxTemplate("test_template.docx")
+    context["my_image"] = InlineImage(doc, IMAGE_PATH, width=Mm(100))
     doc.render(context)
     doc.save(OUTPUT_DOC)
 
