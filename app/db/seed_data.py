@@ -1,4 +1,4 @@
-from models import SessionLocal, User
+from app.database.models import SessionLocal, User
 from datetime import date
 
 def seed_database():

@@ -5,7 +5,6 @@ RUN apt-get update && apt-get install -y postgresql-client libreoffice libreoffi
 
 # Set environment variables for LibreOffice
 ENV HOME=/tmp
-ENV PATH="/usr/bin:$PATH"
 
 # Set working directory
 WORKDIR /app

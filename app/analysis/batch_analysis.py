@@ -1,6 +1,6 @@
 import json
 
-from utils import (read_json_convert_to_df, save_and_encode_json)
+from app.df_utils import (read_json_convert_to_df, save_and_encode_json)
 from section_two import (generate_section_two)
 
 with open('202503_student_assessment_report/input_data_batch.json', 'r') as file:

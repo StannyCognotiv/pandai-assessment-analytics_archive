@@ -4,7 +4,7 @@ from sqlalchemy import engine_from_config, pool
 from sqlalchemy import create_engine
 from alembic import context
 from dotenv import load_dotenv
-from models import Base  # Import your SQLAlchemy models
+from app.database.models import Base  # Import your SQLAlchemy models
 
 # Load environment variables
 load_dotenv()
