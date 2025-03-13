@@ -4,6 +4,7 @@ import sys
 from analysis.section_one import generate_section_one
 from analysis.section_three import generate_section_three
 from analysis.section_two import generate_section_two
+from utils.db_utils import save_report_to_db
 from utils.s3_utils import generate_presigned_url, upload_report_to_s3
 from utils.doc_utils import convert_figs_to_png, generate_single_report
 from pdf_generator.section_one import get_section1_figures
@@ -39,14 +40,7 @@ class AnalysisOrchestrator:
     
     def cleanup_tmp_dir(self):
         if os.path.exists(self.tmp_dir_name):
-            for file in os.listdir(self.tmp_dir_name):
-                file_path = os.path.join(self.tmp_dir_name, file)
-                try:
-                    if os.path.isfile(file_path):
-                        os.unlink(file_path)
-                except Exception as e:
-                    logger.error(f"Error deleting file: {e}")
-            os.removedirs(self.tmp_dir_name)
+            os.system(f"rm -rf {self.tmp_dir_name}")
 
 
     def orchestrate_analysis(self):
@@ -86,11 +80,13 @@ class AnalysisOrchestrator:
                 user_report_path = generate_single_report(f"{self.tmp_dir_name}/common", f"{self.tmp_dir_name}/learners/{learner_id}", learner_id, datetime_generated, learner_score, max_score, test_id, analysis_dict["section_three"], f"{self.tmp_dir_name}/report_output")
 
                 s3_key = upload_report_to_s3(user_report_path, learner_id, test_id, test_assignment_id, datetime_generated)
+                
+                save_report_to_db(learner_id, test_id, test_assignment_id, datetime_generated, s3_key)
 
                 break
 
             # Cleanup tmp dir after analysis
             logger.info(f"Cleaning up tmp dir...")
-            # self.cleanup_tmp_dir()
+            self.cleanup_tmp_dir()
         finally:
             sys.stdout.flush()

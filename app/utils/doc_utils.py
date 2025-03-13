@@ -17,7 +17,6 @@ OUTPUT_PDF = 'output.pdf'
 IMAGE_PATH = os.path.abspath("img.jpg")
 
 def convert_figs_to_png(figures: Dict[str, plt.Figure], output_dir: str):
-    print(figures)
     """Convert a Figure to PNG"""
     for fig_title, fig in figures.items():
         fig.savefig(f"{output_dir}/{fig_title}.png")
@@ -136,12 +135,3 @@ def convert_to_pdf(docx_path: str, pdf_output_path: str):
         print("PDF conversion successful!")
     except subprocess.CalledProcessError as e:
         print(f"Error converting DOCX to PDF: {e}")
-
-# if __name__ == "__main__":
-#     data = fetch_data()
-#     if data:
-#         generate_docx(data)
-#         convert_to_pdf()
-#         print("PDF generated successfully!")
-#     else:
-#         print("No user data found.")
