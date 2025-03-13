@@ -27,3 +27,7 @@ def save_report_to_db(learner_id: str, test_id: str, test_assignment_id: str, da
     except Exception as e:
         print(f"Error saving report to database: {e}")
         return None
+    
+def get_report_s3_key(test_id: str, test_assignment_id: str, student_id: str):
+    report = session.query(Report).filter_by(test_id=test_id, test_assignment_id=test_assignment_id, learner_id=student_id).first()
+    return report.s3_key

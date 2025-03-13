@@ -20,7 +20,7 @@ def upload_report_to_s3(user_report_path: str, learner_id: str, test_id: str, te
     :param test_assignment_id: Test Assignment ID.
     :return: URL of the uploaded report.
     """
-    s3_key = f"reports/{learner_id}/{test_id}/{test_assignment_id}/report_{timestamp.strftime('%Y%m%d%H%M%S')}.pdf"
+    s3_key = f"{learner_id}/{test_id}/{test_assignment_id}/report_{timestamp.strftime('%Y%m%d%H%M%S')}.pdf"
 
     if not os.path.exists(user_report_path):
         print(f"File not found at path {user_report_path}")

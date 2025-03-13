@@ -4,7 +4,7 @@ import sys
 from analysis.section_one import generate_section_one
 from analysis.section_three import generate_section_three
 from analysis.section_two import generate_section_two
-from utils.db_utils import save_report_to_db
+from utils.db_utils import get_report_s3_key, save_report_to_db
 from utils.s3_utils import generate_presigned_url, upload_report_to_s3
 from utils.doc_utils import convert_figs_to_png, generate_single_report
 from pdf_generator.section_one import get_section1_figures
@@ -17,6 +17,11 @@ from utils.log_utils import logger
 def process_analytics(data: GenerateReportsRequestDict):
     orchestrator = AnalysisOrchestrator(data)
     orchestrator.orchestrate_analysis()
+
+def get_report_url(test_id: str, test_assignment_id: str, student_id: str):
+    report_key = get_report_s3_key(test_id, test_assignment_id, student_id)
+
+    return generate_presigned_url(report_key)
 
 class AnalysisOrchestrator:
     def __init__(self, assignment_data: GenerateReportsRequestDict):
@@ -82,8 +87,6 @@ class AnalysisOrchestrator:
                 s3_key = upload_report_to_s3(user_report_path, learner_id, test_id, test_assignment_id, datetime_generated)
                 
                 save_report_to_db(learner_id, test_id, test_assignment_id, datetime_generated, s3_key)
-
-                break
 
             # Cleanup tmp dir after analysis
             logger.info(f"Cleaning up tmp dir...")

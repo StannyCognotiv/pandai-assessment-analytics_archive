@@ -13,3 +13,4 @@ class GenerateReportsResponse(BaseModel):
 class GetReportResponse(BaseModel):
     message: str
     status: str
+    s3_report_url: str

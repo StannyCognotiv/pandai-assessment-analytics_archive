@@ -3,7 +3,7 @@ from psycopg2 import OperationalError
 from sqlalchemy import text
 from app_types.responses import GenerateReportsResponse, GetReportResponse, HealthResponse
 from app_types.requests import GenerateReportsRequest
-from analysis.orchestrator import process_analytics 
+from analysis.orchestrator import get_report_url, process_analytics 
 from db.db_conn import session
 from utils.log_utils import logger
 
@@ -23,7 +23,7 @@ def health_check():
         "database_connection_status": db_status
     }
 
-@app.post("/submit-data", response_model=GenerateReportsResponse)
+@app.post("/generate-reports", response_model=GenerateReportsResponse)
 async def generate_reports(data: GenerateReportsRequest, background_tasks: BackgroundTasks):
     logger.info(f"Queueing analysis for test with test ID {data.test_id}")
     background_tasks.add_task(process_analytics, data.model_dump())
@@ -35,6 +35,11 @@ async def generate_reports(data: GenerateReportsRequest, background_tasks: Backg
     )
 
 
-@app.get("/get-analytics/{student_id}/{test_id}", response_model=GetReportResponse)
-def get_analytics():
-    pass
+@app.get("/get-report/{test_id}/{test_assignment_id}/{learner_id}", response_model=GetReportResponse)
+def get_report(test_id: str, test_assignment_id: str, learner_id: str):
+    report_url = get_report_url(test_id, test_assignment_id, learner_id)
+    return GetReportResponse(
+        message="Report generated successfully.",
+        status="SUCCESS",
+        s3_report_url=report_url
+    )
