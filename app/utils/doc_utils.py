@@ -7,7 +7,7 @@ from docxtpl import DocxTemplate, InlineImage
 from docx.shared import Mm
 from dotenv import load_dotenv
 from app_types.misc import GenerateReportsRequestDict
-from db.models import User
+from db.models import Report
 from db.db_conn import session
 
 load_dotenv()
@@ -22,12 +22,6 @@ def convert_figs_to_png(figures: Dict[str, plt.Figure], output_dir: str):
     for fig_title, fig in figures.items():
         fig.savefig(f"{output_dir}/{fig_title}.png")
 
-def fetch_data():
-    """Fetch data using SQLAlchemy"""
-    user = session.query(User).first()
-    if user:
-        return {"name": user.name, "date": user.date.strftime("%Y-%m-%d"), "description": user.description}
-    return None
 
 def generate_single_report(common_images_dir: str, users_images_dir: str, learner_id: str, datetime_generated: datetime, learner_score: int, max_score: int, test_id: str, section_three_data, output_dir: str):
     image_size = 150

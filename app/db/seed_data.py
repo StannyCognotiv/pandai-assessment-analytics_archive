@@ -1,18 +1,25 @@
-from models import User
+from models import Report
 from db_conn import session
 from datetime import date
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
 
 def seed_database():
-    if session.query(User).count() == 0:
+    if os.getenv("ENV") != "DEV":
+        print("Seeding is only needed in development environment.")
+        return
+    
+    if session.query(Report).count() == 0:
         print("Seeding initial data...")
         
-        # Insert seed data
-        users = [
-            User(name="Alice", date=date(2025, 3, 12), description="First user."),
-            User(name="Bob", date=date(2025, 3, 13), description="Second user."),
+        sample_reports = [
+            Report(learner_id="sample_learner_id1", test_id="sample_test_id_1", test_assignment_id="sample_assignment_id_1", s3_key="sample_key_1", uploaded_at=date.today()),
+            Report(learner_id="sample_learner_id2", test_id="sample_test_id_1", test_assignment_id="sample_assignment_id_1", s3_key="sample_key_2", uploaded_at=date.today()),
         ]
         
-        session.add_all(users)
+        session.add_all(sample_reports)
         session.commit()
         print("Database seeded successfully!")
     else:
