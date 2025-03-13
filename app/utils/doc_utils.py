@@ -29,9 +29,10 @@ def fetch_data():
         return {"name": user.name, "date": user.date.strftime("%Y-%m-%d"), "description": user.description}
     return None
 
-def generate_docx(common_images_dir: str, users_images_dir: str, learner_id: str, datetime_generated: datetime, learner_score: int, max_score: int, test_id: str, section_three_data, output_dir: str):
+def generate_single_report(common_images_dir: str, users_images_dir: str, learner_id: str, datetime_generated: datetime, learner_score: int, max_score: int, test_id: str, section_three_data, output_dir: str):
     image_size = 150
     doc = DocxTemplate("static/report_template.docx")
+    docx_report_name = f"{output_dir}/{learner_id}_report.docx"
     
     context = {
         "cover_page": {
@@ -123,13 +124,15 @@ def generate_docx(common_images_dir: str, users_images_dir: str, learner_id: str
     context["section_three"]["studying_techniques"] = section_three_data["skills"]["methods"]
 
     doc.render(context)
-    doc.save(output_dir)
+    doc.save(docx_report_name)
 
-def convert_to_pdf(input_path: str, output_dir: str):
+    convert_to_pdf(docx_report_name, output_dir)
+
+def convert_to_pdf(docx_path: str, pdf_output_path: str):
     """Convert DOCX to PDF using LibreOffice (`soffice`) in headless mode"""
     try:
         subprocess.run(
-            ['soffice', '--headless', '--convert-to', 'pdf', '--outdir', output_dir, input_path],
+            ['soffice', '--headless', '--convert-to', 'pdf', '--outdir', pdf_output_path, docx_path],
             check=True
         )
         print("PDF conversion successful!")

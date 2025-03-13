@@ -4,7 +4,7 @@ import sys
 from analysis.section_one import generate_section_one
 from analysis.section_three import generate_section_three
 from analysis.section_two import generate_section_two
-from utils.doc_utils import convert_figs_to_png, convert_to_pdf, generate_docx
+from utils.doc_utils import convert_figs_to_png, convert_to_pdf, generate_single_report
 from pdf_generator.section_one import get_section1_figures
 from pdf_generator.section_two import get_section2_figures
 from utils.misc_utils import TMP_OUTPUT_DIR
@@ -79,9 +79,7 @@ class AnalysisOrchestrator:
                 section_two_figures = get_section2_figures(analysis_dict["section_two"], res["user_id"]) 
                 convert_figs_to_png(section_two_figures, f"{self.tmp_dir_name}/learners/{learner_id}")
 
-                generate_docx(f"{self.tmp_dir_name}/common", f"{self.tmp_dir_name}/learners/{learner_id}", learner_id, datetime_generated, learner_score, max_score, test_id, analysis_dict["section_three"])
-
-                convert_to_pdf()
+                generate_single_report(f"{self.tmp_dir_name}/common", f"{self.tmp_dir_name}/learners/{learner_id}", learner_id, datetime_generated, learner_score, max_score, test_id, analysis_dict["section_three"], f"{self.tmp_dir_name}/report_output")
 
                 break
 
