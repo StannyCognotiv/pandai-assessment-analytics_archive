@@ -32,7 +32,8 @@ def fetch_data():
 def generate_single_report(common_images_dir: str, users_images_dir: str, learner_id: str, datetime_generated: datetime, learner_score: int, max_score: int, test_id: str, section_three_data, output_dir: str):
     image_size = 150
     doc = DocxTemplate("static/report_template.docx")
-    docx_report_name = f"{output_dir}/{learner_id}_report.docx"
+    docx_report_path = f"{output_dir}/{learner_id}_report.docx"
+    pdf_report_path = f"{output_dir}/{learner_id}_report.pdf"
     
     context = {
         "cover_page": {
@@ -124,9 +125,12 @@ def generate_single_report(common_images_dir: str, users_images_dir: str, learne
     context["section_three"]["studying_techniques"] = section_three_data["skills"]["methods"]
 
     doc.render(context)
-    doc.save(docx_report_name)
+    doc.save(docx_report_path)
 
-    convert_to_pdf(docx_report_name, output_dir)
+    convert_to_pdf(docx_report_path, output_dir)
+
+    # Return path to PDF 
+    return pdf_report_path
 
 def convert_to_pdf(docx_path: str, pdf_output_path: str):
     """Convert DOCX to PDF using LibreOffice (`soffice`) in headless mode"""
