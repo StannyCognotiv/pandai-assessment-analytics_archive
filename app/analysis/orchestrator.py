@@ -1,10 +1,14 @@
 from datetime import datetime
 import os
+import sys
 from analysis.section_one import generate_section_one
 from analysis.section_three import generate_section_three
 from analysis.section_two import generate_section_two
+from utils.doc_utils import convert_figs_to_png, convert_to_pdf, generate_docx
+from pdf_generator.section_one import get_section1_figures
+from pdf_generator.section_two import get_section2_figures
 from utils.misc_utils import TMP_OUTPUT_DIR
-from utils.df_utils import read_json_convert_to_df, replace_nan_with_none, save_and_encode_json
+from utils.df_utils import read_json_convert_to_df, replace_nan_with_none 
 from app_types.misc import GenerateReportsRequestDict
 from utils.log_utils import logger
 
@@ -20,6 +24,17 @@ class AnalysisOrchestrator:
     def create_tmp_dir(self):
         if not os.path.exists(self.tmp_dir_name):
             os.makedirs(self.tmp_dir_name)
+        
+        if not os.path.exists(self.tmp_dir_name + "/common"):
+            os.makedirs(self.tmp_dir_name + "/common")
+        
+        for res in self.data["students_result"]:
+            if not os.path.exists(self.tmp_dir_name + f"/learners/{res['user_id']}"):
+                os.makedirs(self.tmp_dir_name + f"/learners/{res['user_id']}")
+    
+        for res in self.data["students_result"]:
+            if not os.path.exists(self.tmp_dir_name + f"/report_output"):
+                os.makedirs(self.tmp_dir_name + f"/report_output")
     
     def cleanup_tmp_dir(self):
         if os.path.exists(self.tmp_dir_name):
@@ -34,23 +49,44 @@ class AnalysisOrchestrator:
 
 
     def orchestrate_analysis(self):
-        logger.info(f"Starting analysis for test")
-        
-        # Instantiate tmp dir for current run, ensuring unique dir for each run
-        self.create_tmp_dir()
+        try:
+            logger.info(f"Starting analysis for test")
+            
+            # Instantiate tmp dir for current run, ensuring unique dir for each run
+            self.create_tmp_dir()
 
-        df = read_json_convert_to_df(self.data)
-        section_one_dict = generate_section_one(df)
-        section_one_dict_clean = replace_nan_with_none(section_one_dict)
-        section_two_dict = generate_section_two(df)
-        section_three_dict = generate_section_three(df)
-        output_dict = {
-            "section_one": section_one_dict_clean,
-            "section_two": section_two_dict,
-            "section_three": section_three_dict
-        }
-        save_and_encode_json(output_dict, f"{self.tmp_dir_name}/test_output_all.json")
-        logger.info(f"Analysis complete")
+            df = read_json_convert_to_df(self.data)
+            section_one_dict = generate_section_one(df)
+            section_one_dict_clean = replace_nan_with_none(section_one_dict)
+            section_two_dict = generate_section_two(df)
+            section_three_dict = generate_section_three(df)
+            analysis_dict = {
+                "section_one": section_one_dict_clean,
+                "section_two": section_two_dict,
+                "section_three": section_three_dict
+            }
+            logger.info(f"Analysis complete, converting to PDF")
 
-        # Cleanup tmp dir after analysis
-        self.cleanup_tmp_dir()
+            section_one_figures = get_section1_figures(analysis_dict["section_one"])
+            convert_figs_to_png(section_one_figures, f"{self.tmp_dir_name}/common")
+            for res in self.data["students_result"]: 
+                learner_id = res["user_id"]
+                learner_score = list(filter(lambda x: x["user_id"] == learner_id, self.data["students_result"]))[0] 
+                max_score = self.data["maximum_score"]
+                datetime_generated = datetime.now() 
+                test_id = self.data["test_id"]
+
+                section_two_figures = get_section2_figures(analysis_dict["section_two"], res["user_id"]) 
+                convert_figs_to_png(section_two_figures, f"{self.tmp_dir_name}/learners/{learner_id}")
+
+                generate_docx(f"{self.tmp_dir_name}/common", f"{self.tmp_dir_name}/learners/{learner_id}", learner_id, datetime_generated, learner_score, max_score, test_id, analysis_dict["section_three"])
+
+                convert_to_pdf()
+
+                break
+
+            # Cleanup tmp dir after analysis
+            logger.info(f"Cleaning up tmp dir...")
+            # self.cleanup_tmp_dir()
+        finally:
+            sys.stdout.flush()
