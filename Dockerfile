@@ -1,7 +1,12 @@
-# Use official Python image
-FROM python:3.11
+# Use official Python slim image
+FROM python:3.11-slim
 
-RUN apt-get update && apt-get install -y postgresql-client libreoffice libreoffice-writer
+# Install system dependencies and clean up apt caches
+RUN apt-get update && apt-get install -y \
+    postgresql-client \
+    libreoffice \
+    libreoffice-writer \
+ && rm -rf /var/lib/apt/lists/*
 
 # Set environment variables for LibreOffice
 ENV HOME=/tmp
@@ -10,13 +15,11 @@ ENV HOME=/tmp
 WORKDIR /app
 
 # Copy requirements file and install dependencies
-COPY app/requirements.txt requirements.txt
+COPY app/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application files
+# Copy application files and make setup script executable
 COPY app/ .
-
-# Copy the setup script and make it executable
 RUN chmod +x setup.sh
 
 # Use the setup script as the container entrypoint
