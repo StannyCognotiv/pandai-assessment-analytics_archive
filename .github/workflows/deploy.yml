@@ -1,0 +1,52 @@
+name: Pandai Assessment Analytics CI CD
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Set Environment Variables
+        run: |
+          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
+            export TAG="production"
+            echo "Running on default branch 'main': TAG = $TAG"
+            echo "TAG=$TAG" >> $GITHUB_ENV
+          elif [ "${{ github.ref }}" == "refs/heads/staging" ]; then
+            export TAG="staging"
+            echo "Running on branch 'staging': TAG = $TAG"
+            echo "TAG=$TAG" >> $GITHUB_ENV
+          elif [ "${{ github.ref }}" == "refs/heads/dev" ]; then
+            export TAG="dev"
+            echo "Running on branch 'dev': TAG = $TAG"
+            echo "TAG=$TAG" >> $GITHUB_ENV
+          else
+            export TAG="other"
+            echo "Running on branch '${{ github.ref }}': TAG = $TAG"
+            echo "TAG=$TAG" >> $GITHUB_ENV
+            # You can add conditions for other branches here
+          fi
+
+      - name: Build and Push Docker Image
+        run: |
+            docker build -t ghcr.io/${{ github.repository }}:${{ env.TAG }} .
+            docker push ghcr.io/${{ github.repository }}:${{ env.TAG }}
