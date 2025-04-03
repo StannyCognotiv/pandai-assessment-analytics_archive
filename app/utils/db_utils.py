@@ -21,11 +21,12 @@ def save_report_to_db(learner_id: str, test_id: str, test_assignment_id: str, da
             s3_key=s3_key,
             uploaded_at=datetime_generated
         )
-        session.add(report)
+        session.merge(report)
         session.commit()
         
     except Exception as e:
         print(f"Error saving report to database: {e}")
+        session.rollback()
         return None
     
 def get_report_s3_key(test_id: str, test_assignment_id: str, student_id: str):
