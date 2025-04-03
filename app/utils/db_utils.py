@@ -31,4 +31,6 @@ def save_report_to_db(learner_id: str, test_id: str, test_assignment_id: str, da
     
 def get_report_s3_key(test_id: str, test_assignment_id: str, student_id: str):
     report = session.query(Report).filter_by(test_id=test_id, test_assignment_id=test_assignment_id, learner_id=student_id).first()
+    if report is None:
+        return None
     return report.s3_key
