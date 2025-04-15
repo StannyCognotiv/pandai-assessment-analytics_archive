@@ -4,89 +4,425 @@ import matplotlib.pyplot as plt
 from pprint import pprint
 
 EXPERTISE_MAPPING = {
-      "low_rem": "Low/Remember", "low_apply": "Low/Apply", "low_eval": "Low/Evaluate",
-      "med_rem": "Medium/Remember", "med_apply": "Medium/Apply", "med_eval": "Medium/Evaluate",
-      "hi_rem": "High/Remember", "hi_apply": "High/Apply", "hi_eval": "High/Evaluate"
+      "low_rem": "Low\nRemember", "low_apply": "Low\nApply", "low_eval": "Low\nEvaluate",
+      "med_rem": "Medium\nRemember", "med_apply": "Medium\nApply", "med_eval": "Medium\nEvaluate",
+      "hi_rem": "High\nRemember", "hi_apply": "High\nApply", "hi_eval": "High\nEvaluate"
   }
 
-def visualise_percent_correct_by_topic_and_subtopic(data):
+# def visualise_percent_correct_by_topic_and_subtopic(data):
+#     """
+#     Visualizes Percent Correct by topic and subtopic as a grouped bar chart,
+#     with each group individually sorted in descending order.
+#     """
+#     # Convert nested dictionary to DataFrame
+#     structured_data = []
+#     for topic, subtopics in data.items():
+#         for subtopic, percent_correct in subtopics.items():
+#             structured_data.append([topic, subtopic, percent_correct])
+
+#     # Convert to DataFrame
+#     df = pd.DataFrame(structured_data, columns=["Topic", "Subtopic", "Percent Correct"])
+
+#     # Sort each group (topic) individually by percent correct
+#     df_sorted = df.sort_values(by=["Topic", "Percent Correct"], ascending=[True, False])
+
+#     # Create figure
+#     fig, ax = plt.subplots(figsize=(12, 6))
+
+#     # Unique topics for grouped bars
+#     topics = df_sorted["Topic"].unique()
+#     x_positions = []
+#     labels = []
+#     current_x = 0
+
+#     # Assign each topic a group
+#     for topic in topics:
+#         sub_df = df_sorted[df_sorted["Topic"] == topic]
+#         x_vals = list(range(current_x, current_x + len(sub_df)))  # Generate x positions
+#         x_positions.extend(x_vals)
+#         labels.extend([f"{topic}/{sub}" for sub in sub_df["Subtopic"]])
+
+#         ax.bar(x_vals, sub_df["Percent Correct"], label=topic, alpha=0.8, edgecolor="black")
+
+#         current_x += len(sub_df) + 1  # Add spacing between groups
+
+#     # Formatting
+#     ax.set_xticks(x_positions)
+#     ax.set_xticklabels(labels, rotation=45, ha="right")
+#     ax.set_ylabel("Percent Correct")
+#     ax.set_title("Percent Correct by Topic and Subtopic (Sorted Within Each Group)")
+#     ax.legend(title="Topic")
+
+#     # Display values on bars
+#     for container in ax.containers:
+#         ax.bar_label(container, fmt="%.2f", label_type="edge", fontsize=10)
+
+#     plt.grid(axis='y', linestyle='--', alpha=0.7)
+#     plt.tight_layout()
+
+#     return plt.gcf()
+
+
+def visualise_percent_correct_by_topic(input_data):
+    """
+    Visualizes Percent Correct by topic as a bar chart.
+    """
+    # Process both data sources at once and create a single DataFrame
+    score_data = []
+    marks_data = []
+
+    # Process percent correct data
+    for topic, percent_correct in input_data["by_topic"].items():
+            score_data.append({
+                "Topic": topic,
+                "Percent Correct": percent_correct * 100
+            })
+
+    # Process raw values data
+    for topic, values in input_data["by_topic_values"].items():
+            marks_data.append({
+                "Topic": topic,
+                "Total": values['total'],
+                "Obtained": values['obtained']
+            })
+
+    # Convert to DataFrames
+    score_df = pd.DataFrame(score_data)
+    marks_df = pd.DataFrame(marks_data)
+
+    # Merge the DataFrames
+    df = score_df.merge(marks_df, how='left', on=['Topic'])
+
+    # Sort by Topic for consistent display
+    df_sorted = df.sort_values('Topic', ascending=False)
+
+    # Create figure and axis for horizontal orientation
+    fig, ax = plt.subplots(figsize=(12, 4))
+
+    # Create horizontal bars with default colors
+    bars = []
+    for i, (_, row) in enumerate(df_sorted.iterrows()):
+        bar = ax.barh(row['Topic'], 
+                    row['Percent Correct'], 
+                    alpha=0.8,
+                    edgecolor='black',
+                    label=row['Topic'])
+        bars.extend(bar)
+
+    # Add data labels with percentage and obtained/total
+    for i, (bar, (_, row)) in enumerate(zip(bars, df_sorted.iterrows())):
+        label_text = f"{row['Percent Correct']:.1f}% ({row['Obtained']:.0f}/{row['Total']:.0f})"
+
+        # Get the width of the bar
+        width = bar.get_width()
+        y_val = bar.get_y() + bar.get_height()/2
+        
+        # Set threshold for when to place text inside the bar (e.g., when bar > 80%)
+        if width > 80:
+            # Place text inside the bar, near the right end
+            ax.text(width - 2, y_val, label_text, va='center', ha='right', 
+                    fontweight='bold', fontsize=9)
+        else:
+            # Place text outside the bar as before
+            ax.text(width + 1, y_val, label_text, va='center', 
+                    fontweight='bold', fontsize=9)
+        # ax.text(bar.get_width() + 1, 
+        #         bar.get_y() + bar.get_height()/2, 
+        #         label_text, 
+        #         va='center', 
+        #         fontweight='bold',  # Make text bold
+        #         fontsize=9)
+
+    # Formatting
+    ax.set_ylabel('Topic', fontsize=12)
+    ax.set_xlabel('Score (%)', fontsize=12)
+    ax.set_title('Performance Analysis by Topic', fontsize=16)
+    ax.set_xlim(0, 100)  # Ensure scale matches original (0-100%)
+
+    # Add grid lines for readability
+    ax.grid(axis='x', linestyle='--', alpha=0.7)
+
+    plt.tight_layout()
+    return plt.gcf()
+
+
+def format_best_and_worst_topic_to_string(input_data):
+    """
+    Format best and worst topic by Percent Correct into string.
+    """
+    # Process both data sources at once and create a single DataFrame
+    score_data = []
+    marks_data = []
+
+    # Process percent correct data
+    for topic, percent_correct in input_data["by_topic"].items():
+            score_data.append({
+                "Topic": topic,
+                "Percent Correct": percent_correct * 100
+            })
+
+    # Process raw values data
+    for topic, values in input_data["by_topic_values"].items():
+            marks_data.append({
+                "Topic": topic,
+                "Total": values['total'],
+                "Obtained": values['obtained']
+            })
+
+    # Convert to DataFrames
+    score_df = pd.DataFrame(score_data)
+    marks_df = pd.DataFrame(marks_data)
+
+    # Merge the DataFrames
+    df = score_df.merge(marks_df, how='left', on=['Topic'])
+
+    result = {}
+    # Find the index of the best and worst subjects based on Percent Correct
+    best_idx = df['Percent Correct'].idxmax()
+    best_subject = f"{df.loc[best_idx, 'Topic']} - Score {df.loc[best_idx, 'Percent Correct']:.1f}% ({df.loc[best_idx, 'Obtained']:.1f}/{df.loc[best_idx, 'Total']:.1f})"
+    result['best_subject'] = best_subject
+    worst_idx = df['Percent Correct'].idxmin()
+    worst_subject = f"{df.loc[worst_idx, 'Topic']} - Score {df.loc[worst_idx, 'Percent Correct']:.1f}% ({df.loc[worst_idx, 'Obtained']:.1f}/{df.loc[worst_idx, 'Total']:.1f})"
+    result['worst_subject'] = worst_subject
+
+    return result
+
+
+def visualise_percent_correct_by_topic_and_subtopic(input_data):
     """
     Visualizes Percent Correct by topic and subtopic as a grouped bar chart,
     with each group individually sorted in descending order.
     """
-    # Convert nested dictionary to DataFrame
-    structured_data = []
-    for topic, subtopics in data.items():
+    # Process both data sources at once and create a single DataFrame
+    score_data = []
+    marks_data = []
+
+    # Process percent correct data
+    for topic, subtopics in input_data["by_topic_and_subtopic"].items():
         for subtopic, percent_correct in subtopics.items():
-            structured_data.append([topic, subtopic, percent_correct])
+            score_data.append({
+                "Topic": topic,
+                "Subtopic": subtopic,
+                "Percent Correct": percent_correct * 100
+            })
 
-    # Convert to DataFrame
-    df = pd.DataFrame(structured_data, columns=["Topic", "Subtopic", "Percent Correct"])
+    # Process raw values data
+    for topic, subtopics in input_data["by_topic_and_subtopic_values"].items():
+        for subtopic, values in subtopics.items():
+            marks_data.append({
+                "Topic": topic,
+                "Subtopic": subtopic,
+                "Total": values['total'],
+                "Obtained": values['obtained']
+            })
 
-    # Sort each group (topic) individually by percent correct
-    df_sorted = df.sort_values(by=["Topic", "Percent Correct"], ascending=[True, False])
+    # Convert to DataFrames
+    score_df = pd.DataFrame(score_data)
+    marks_df = pd.DataFrame(marks_data)
+
+    # Merge the DataFrames and sort each group (topic) individually by percent correct
+    df = score_df.merge(marks_df, how='left', on=['Topic', 'Subtopic'])
+    df_sorted = df.sort_values(by=["Topic", "Subtopic"], ascending=[False, False])
 
     # Create figure
-    fig, ax = plt.subplots(figsize=(12, 6))
+    fig, ax = plt.subplots(figsize=(12, 8))  # Adjusted figure size for horizontal orientation
 
     # Unique topics for grouped bars
     topics = df_sorted["Topic"].unique()
-    x_positions = []
+    y_positions = []
     labels = []
-    current_x = 0
+    bar_containers = []
+    current_y = 0
 
     # Assign each topic a group
     for topic in topics:
         sub_df = df_sorted[df_sorted["Topic"] == topic]
-        x_vals = list(range(current_x, current_x + len(sub_df)))  # Generate x positions
-        x_positions.extend(x_vals)
-        labels.extend([f"{topic}/{sub}" for sub in sub_df["Subtopic"]])
+        y_vals = list(range(current_y, current_y + len(sub_df)))  # Generate y positions
+        y_positions.extend(y_vals)
+        labels.extend([sub for sub in sub_df["Subtopic"]])
+        # labels.extend([f"{topic} | {sub}" for sub in sub_df["Subtopic"]])
 
-        ax.bar(x_vals, sub_df["Percent Correct"], label=topic, alpha=0.8, edgecolor="black")
+        bars = ax.barh(y_vals, sub_df["Percent Correct"], label=topic, alpha=0.8, edgecolor="black")
+        bar_containers.append((topic, bars))
 
-        current_x += len(sub_df) + 1  # Add spacing between groups
+        # Add custom labels with percentage and marks
+        for i, (bar, y_val) in enumerate(zip(bars, y_vals)):
+            row = sub_df.iloc[i]
+            label_text = f"{row['Percent Correct']:.1f}% ({row['Obtained']:.0f}/{row['Total']:.0f})"
+
+            # Get the width of the bar
+            width = bar.get_width()
+            
+            # Set threshold for when to place text inside the bar (e.g., when bar > 80%)
+            if width > 80:
+                # Place text inside the bar, near the right end
+                ax.text(width - 2, y_val, label_text, va='center', ha='right', 
+                        fontweight='bold', fontsize=9)
+            else:
+                # Place text outside the bar as before
+                ax.text(width + 1, y_val, label_text, va='center', 
+                        fontweight='bold', fontsize=9)
+
+        current_y += len(sub_df) + 1  # Add spacing between groups
 
     # Formatting
-    ax.set_xticks(x_positions)
-    ax.set_xticklabels(labels, rotation=45, ha="right")
-    ax.set_ylabel("Percent Correct")
-    ax.set_title("Percent Correct by Topic and Subtopic (Sorted Within Each Group)")
-    ax.legend(title="Topic")
+    ax.set_yticks(y_positions)
+    ax.set_yticklabels(labels)
+    ax.set_ylabel("Subtopic", fontsize=12)
+    ax.set_xlabel("Score (%)", fontsize=12)
+    ax.set_xlim(0, 100)
+    ax.set_title("Performance Analysis by Topic and Subtopic", fontsize=16)
+    # ax.legend(title="Topic")
+        
+    # For the legend to match exactly with the bar order (top to bottom):
+    legend_topics = [item[0] for item in bar_containers[::-1]]
+    legend_bars = [item[1] for item in bar_containers[::-1]]
+    ax.legend(legend_bars, legend_topics, title="Topic")
 
-    # Display values on bars
-    for container in ax.containers:
-        ax.bar_label(container, fmt="%.2f", label_type="edge", fontsize=10)
+    plt.grid(axis='x', linestyle='--', alpha=0.7)
 
-    plt.grid(axis='y', linestyle='--', alpha=0.7)
     plt.tight_layout()
-
     return plt.gcf()
 
+
 def visualise_percent_correct_by_complexity_and_type(data):
-  structured_data = {}
-  for topic, subtopic in data.items():
-    for subtopic, complexities in subtopic.items():
-      key = f"{topic}/{subtopic}"
-      structured_data[key] = {EXPERTISE_MAPPING[k]: v for k, v in complexities.items() if k in EXPERTISE_MAPPING}  # Apply mapping
+    structured_data = {}
+    for topic, subtopic in data.items():
+        for subtopic, complexities in subtopic.items():
+            key = f"[{topic}]\n{subtopic}"
+            structured_data[key] = {EXPERTISE_MAPPING[k]: v for k, v in complexities.items() if k in EXPERTISE_MAPPING}  # Apply mapping
 
-  df = pd.DataFrame.from_dict(structured_data, orient="index")
+    df = pd.DataFrame.from_dict(structured_data, orient="index")
+    df = df.sort_index()
 
-  plt.figure(figsize=(12, 6))
-  sns.heatmap(df, annot=True, cmap='coolwarm', cbar_kws={'label': "Percent Correct"})
-  plt.title("Percent Correct by Complexity and Type")
-  plt.ylabel("Topic and Subtopics")
-  plt.xlabel("Complexity and Type")
+    plt.figure(figsize=(12, 8))
+    sns.heatmap(df, annot=True, cmap='coolwarm_r', cbar_kws={'label': "Percent Correct"})
+    plt.title("Performance Analysis by Cognitive Complexity Level", fontsize=16)
+    plt.ylabel("[Topic] & Subtopic", fontsize=12)
+    plt.yticks(rotation=0)
+    plt.xlabel("Complexity & Type", fontsize=12)
+    plt.xticks(rotation=0)
+    plt.tight_layout()
 
-  return plt.gcf()  # Return the current figure
+    return plt.gcf()  # Return the current figure
 
-def visualise_time_spent_by_topic_and_subtopic(data):
+
+def visualise_time_spent_by_topic(input_data):
+    """
+    Visualizes Time Spent by topic as a bar chart.
+    """
+    # Process both data sources at once and create a single DataFrame
+    time_data = []
+
+    # Process percent correct data
+    for topic, time_spent in input_data["by_topic"].items():
+            time_data.append({
+                "Topic": topic,
+                "Time Spent": time_spent
+            })
+
+    # Convert to DataFrames
+    df = pd.DataFrame(time_data)
+
+    # Sort by Topic for consistent display
+    df_sorted = df.sort_values('Topic', ascending=False)
+
+    # Create figure and axis for horizontal orientation
+    fig, ax = plt.subplots(figsize=(12, 4))
+
+    # Create horizontal bars with default colors
+    bars = []
+    for i, (_, row) in enumerate(df_sorted.iterrows()):
+        bar = ax.barh(row['Topic'], 
+                    row['Time Spent'], 
+                    alpha=0.8,
+                    edgecolor='black',
+                    label=row['Topic'])
+        bars.extend(bar)
+
+    # Add data labels with percentage and obtained/total
+    for i, (bar, (_, row)) in enumerate(zip(bars, df_sorted.iterrows())):
+        label_text = f"{row['Time Spent']:.1f}"
+        ax.text(bar.get_width() + 1, 
+                bar.get_y() + bar.get_height()/2, 
+                label_text, 
+                va='center', 
+                fontweight='bold',  # Make text bold
+                fontsize=9
+                )
+
+    # Formatting
+    ax.set_ylabel('Topic', fontsize=12)
+    ax.set_xlabel('Time Spent (Mins)', fontsize=12)
+    ax.set_title('Time Spent by Topic', fontsize=16)
+
+    # Add grid lines for readability
+    ax.grid(axis='x', linestyle='--', alpha=0.7)
+
+    plt.tight_layout()
+    return plt.gcf()
+
+
+# def visualise_time_spent_by_topic_and_subtopic(data):
+#     """
+#     Visualizes time spent by topic and subtopic as a grouped bar chart,
+#     with each group individually sorted in descending order.
+#     """
+#     # Convert nested dictionary to DataFrame
+#     structured_data = []
+#     for topic, subtopics in data.items():
+#         for subtopic, time_spent in subtopics.items():
+#             structured_data.append([topic, subtopic, time_spent])
+
+#     # Convert to DataFrame
+#     df = pd.DataFrame(structured_data, columns=["Topic", "Subtopic", "Time Spent"])
+
+#     # Sort each group (topic) individually by time spent
+#     df_sorted = df.sort_values(by=["Topic", "Time Spent"], ascending=[True, False])
+
+#     # Create figure
+#     fig, ax = plt.subplots(figsize=(12, 6))
+
+#     # Unique topics for grouped bars
+#     topics = df_sorted["Topic"].unique()
+#     x_positions = []
+#     labels = []
+#     current_x = 0
+
+#     # Assign each topic a group
+#     for topic in topics:
+#         sub_df = df_sorted[df_sorted["Topic"] == topic]
+#         x_vals = list(range(current_x, current_x + len(sub_df)))  # Generate x positions
+#         x_positions.extend(x_vals)
+#         labels.extend([f"{topic}/{sub}" for sub in sub_df["Subtopic"]])
+
+#         ax.bar(x_vals, sub_df["Time Spent"], label=topic, alpha=0.8, edgecolor="black")
+#         current_x += len(sub_df) + 1  # Add spacing between groups
+
+#     # Formatting
+#     ax.set_xticks(x_positions)
+#     ax.set_xticklabels(labels, rotation=45, ha="right")
+#     ax.set_ylabel("Time Spent (minutes)")
+#     ax.set_title("Time Spent by Topic and Subtopic (Sorted Within Each Group)")
+#     ax.legend(title="Topic")
+
+#     for container in ax.containers:
+#         ax.bar_label(container, fmt="%d", label_type="edge", fontsize=10)
+
+#     plt.grid(axis='y', linestyle='--', alpha=0.7)
+#     plt.tight_layout()
+
+#     return plt.gcf()
+
+
+def visualise_time_spent_by_topic_and_subtopic(input_data):
     """
     Visualizes time spent by topic and subtopic as a grouped bar chart,
     with each group individually sorted in descending order.
     """
     # Convert nested dictionary to DataFrame
     structured_data = []
-    for topic, subtopics in data.items():
+    for topic, subtopics in input_data.items():
         for subtopic, time_spent in subtopics.items():
             structured_data.append([topic, subtopic, time_spent])
 
@@ -94,41 +430,64 @@ def visualise_time_spent_by_topic_and_subtopic(data):
     df = pd.DataFrame(structured_data, columns=["Topic", "Subtopic", "Time Spent"])
 
     # Sort each group (topic) individually by time spent
-    df_sorted = df.sort_values(by=["Topic", "Time Spent"], ascending=[True, False])
+    df_sorted = df.sort_values(by=["Topic", "Subtopic"], ascending=[False, False])
 
     # Create figure
-    fig, ax = plt.subplots(figsize=(12, 6))
+    fig, ax = plt.subplots(figsize=(12, 8))  # Adjusted figure size for horizontal orientation
 
     # Unique topics for grouped bars
     topics = df_sorted["Topic"].unique()
-    x_positions = []
+    y_positions = []
     labels = []
-    current_x = 0
+    bar_containers = []
+    current_y = 0
 
     # Assign each topic a group
     for topic in topics:
         sub_df = df_sorted[df_sorted["Topic"] == topic]
-        x_vals = list(range(current_x, current_x + len(sub_df)))  # Generate x positions
-        x_positions.extend(x_vals)
-        labels.extend([f"{topic}/{sub}" for sub in sub_df["Subtopic"]])
+        y_vals = list(range(current_y, current_y + len(sub_df)))  # Generate y positions
+        y_positions.extend(y_vals)
+        labels.extend([sub for sub in sub_df["Subtopic"]])
+        # labels.extend([f"{topic} | {sub}" for sub in sub_df["Subtopic"]])
 
-        ax.bar(x_vals, sub_df["Time Spent"], label=topic, alpha=0.8, edgecolor="black")
-        current_x += len(sub_df) + 1  # Add spacing between groups
+        bars = ax.barh(y_vals, sub_df["Time Spent"], label=topic, alpha=0.8, edgecolor="black")
+        bar_containers.append((topic, bars))
+
+        # Add custom labels with proper positioning and make them bold
+        for i, (bar, y_val) in enumerate(zip(bars, y_vals)):
+            value = sub_df["Time Spent"].iloc[i]
+            ax.text(
+                bar.get_width() + 1,  # Position label with some padding after the bar
+                y_val,  # Y position aligned with the bar
+                f"{value:.0f}",  # Format as integer
+                va='center',  # Vertical alignment center
+                fontweight='bold',  # Make text bold
+                fontsize=9
+            )
+            
+        current_y += len(sub_df) + 1  # Add spacing between groups
 
     # Formatting
-    ax.set_xticks(x_positions)
-    ax.set_xticklabels(labels, rotation=45, ha="right")
-    ax.set_ylabel("Time Spent (minutes)")
-    ax.set_title("Time Spent by Topic and Subtopic (Sorted Within Each Group)")
-    ax.legend(title="Topic")
+    ax.set_yticks(y_positions)
+    ax.set_yticklabels(labels)
+    ax.set_ylabel("Subtopic", fontsize=12)
+    ax.set_xlabel("Time Spent (Mins)", fontsize=12)
+    ax.set_title("Time Spent by Topic and Subtopic", fontsize=16)
 
-    for container in ax.containers:
-        ax.bar_label(container, fmt="%d", label_type="edge", fontsize=10)
+    # Add some extra space on the right for the labels
+    x_max = df_sorted["Time Spent"].max()
+    ax.set_xlim(0, x_max * 1.07)  # Add more space for labels
 
-    plt.grid(axis='y', linestyle='--', alpha=0.7)
+    # For the legend to match exactly with the bar order (top to bottom):
+    legend_topics = [item[0] for item in bar_containers[::-1]]
+    legend_bars = [item[1] for item in bar_containers[::-1]]
+    ax.legend(legend_bars, legend_topics, title="Topic")
+
+    plt.grid(axis='x', linestyle='--', alpha=0.7)  # Changed to x-axis for horizontal bars
     plt.tight_layout()
 
     return plt.gcf()
+
 
 def visualise_time_spent_by_complexity_and_type(data):
     """
@@ -158,7 +517,6 @@ def visualise_time_spent_by_complexity_and_type(data):
     plt.title("Time Spent by Complexity and Type")
     plt.ylabel("Topic and Subtopic")
     plt.xlabel("Complexity Type")
-
 
     plt.tight_layout()
     return plt.gcf()
@@ -259,18 +617,39 @@ def visualise_topic_bands_table(topic_bands):
         table[0, i].set_text_props(weight="bold")
 
     plt.title("Topic Bands Table", fontsize=14, fontweight="bold", pad=12)
-
     return plt.gcf()
+
+
+def format_topic_bands_data_to_string(topic_bands):
+    """
+    Organizes topic bands into a formatted strings to for display. 
+    """
+    formatted_bands = {}
+
+    for band, pairs in topic_bands.items():
+        formatted_pairs = []
+        for topic_name, subtopic_name in pairs:
+            formatted_pairs.append(f"{topic_name} - {subtopic_name}")
+        
+        formatted_bands[band] = ", ".join(formatted_pairs)
+    return formatted_bands
 
 # Section 1
 def get_section1_figures(data):
     figures = {
-    "percent_correct_by_topic_and_subtopic": visualise_percent_correct_by_topic_and_subtopic(data["percent_correct"]["by_topic_and_subtopic"]),
+    "percent_correct_by_topic": visualise_percent_correct_by_topic(data["percent_correct"]),
+    "percent_correct_by_topic_and_subtopic": visualise_percent_correct_by_topic_and_subtopic(data["percent_correct"]),
     "percent_correct_by_complexity_and_type": visualise_percent_correct_by_complexity_and_type(data["percent_correct"]["by_complexity_and_type"]),
+    "time_spent_by_topic": visualise_time_spent_by_topic(data["time_spent"]),
     "time_spent_by_topic_and_subtopic": visualise_time_spent_by_topic_and_subtopic(data["time_spent"]["by_topic_and_subtopic"]),
     "time_spent_by_complexity_and_type": visualise_time_spent_by_complexity_and_type(data["time_spent"]["by_complexity_and_type"]),
     "awareness_bands": visualise_awareness_bands(data["sw_analysis"]["awareness_bands"]["percent_correct"]),
     "topic_strength_bands": visualise_topic_bands_table(data["sw_analysis"]["topic_bands"]["percent_correct"])
     }
 
-    return figures  
+    dicts = {
+        "best_worst_topics": format_best_and_worst_topic_to_string(data["percent_correct"]),
+        "topic_strength_bands": format_topic_bands_data_to_string(data["sw_analysis"]["topic_bands"]["percent_correct"])
+    }
+
+    return figures, dicts

@@ -487,6 +487,270 @@ def calculate_time_spent_percentiles_batch_by_test(df: pd.DataFrame) -> Dict:
     return result
 
 
+def calculate_percent_correct_stats_by_topic(df: pd.DataFrame) -> Dict:
+    """
+    Calculates overall statistics (min, 1st quartile, median, 3rd quartile, max, mean, std_dev)
+    for percent correct scores by topic.
+
+    Args:
+        df: The student performance dataframe with columns 'user_id', 'topic', 'obtained_score', 'total_score'.
+
+    Returns:
+        A dictionary of overall statistics by topic.
+        Example:
+        {
+            "topic_one": {
+                "min": 0.5,
+                "first_q": 0.6,
+                "median": 0.7,
+                "third_q": 0.8,
+                "max": 0.9,
+                "mean":0.7,
+                "std_dev":0.1
+            },
+            "topic_two": {
+                "min": 0.1,
+                "first_q": 0.2,
+                "median": 0.3,
+                "third_q": 0.4,
+                "max": 0.5,
+                "mean":0.3,
+                "std_dev":0.1
+            }
+        }
+    """
+    data = df.copy()
+    grouped = data.groupby(['user_id', 'topic'])
+
+    # Calculate total obtained score and total possible score for each group
+    avg_scores = grouped.agg({
+        'obtained_score': 'sum',
+        'total_score': 'sum'
+    }).reset_index()
+
+    # Calculate percent correct based on sums
+    avg_scores['percent_correct'] = (avg_scores['obtained_score'] / avg_scores['total_score']).fillna(0)
+
+    overall_stats = {}
+    topics = data['topic'].unique()
+
+    for topic in topics:
+        topic_scores = avg_scores[avg_scores['topic'] == topic]['percent_correct']
+
+        if not topic_scores.empty:
+            overall_stats[topic] = {
+                "min": topic_scores.min(),
+                "first_q": topic_scores.quantile(0.25),
+                "median": topic_scores.median(),
+                "third_q": topic_scores.quantile(0.75),
+                "max": topic_scores.max(),
+                "mean": topic_scores.mean(),
+                "std_dev": topic_scores.std()
+            }
+        else:
+            overall_stats[topic] = {
+                "min": None,
+                "first_q": None,
+                "median": None,
+                "third_q": None,
+                "max": None,
+                "mean": None,
+                "std_dev": None
+            }
+
+    return overall_stats
+
+
+def calculate_percent_correct_percentiles_batch_by_topic(df: pd.DataFrame) -> Dict:
+    """
+    Calculates percentiles for correct scores by topic.
+    Higher score = higher percentile.
+
+    Args:
+        df: The student performance dataframe with columns 'user_id', 'topic', 'obtained_score', 'total_score'.
+
+    Returns:
+        A dictionary of percentiles and values by user_id and topic.
+    """
+    data = df.copy()
+    grouped = data.groupby(['user_id', 'topic'])
+
+    # Calculate total obtained score and total possible score for each group
+    avg_scores = grouped.agg({
+        'obtained_score': 'sum',
+        'total_score': 'sum'
+    }).reset_index()
+
+    # Calculate percent correct based on sums
+    avg_scores['percent_correct'] = avg_scores['obtained_score'] / avg_scores['total_score']
+    result = {}
+    
+    # Get unique topics
+    topics = data['topic'].unique()
+    
+    # For each user
+    for user_id in data['user_id'].unique():
+        user_result = {}
+        
+        # For each topic
+        for topic in topics:
+            # Get all scores for this topic across all users
+            topic_scores = avg_scores[
+                (avg_scores['topic'] == topic)
+            ]['percent_correct'].fillna(0)
+            
+            # Get this user's score for this topic
+            user_score = avg_scores[
+                (avg_scores['user_id'] == user_id) &
+                (avg_scores['topic'] == topic)
+            ]['percent_correct']
+            
+            # If the user has a score for this topic
+            if not user_score.empty:
+                user_score_val = user_score.iloc[0]
+                
+                # Calculate percentile (percentage of scores that are lower)
+                if len(topic_scores) > 1:  # Need at least 2 data points
+                    percentile = percentileofscore(topic_scores, user_score_val, kind='rank')
+                    
+                    # Add topic percentile
+                    user_result[topic] = {"percentile": round(percentile, 2), "value": user_score_val}
+                else:
+                    # Not enough data for comparison
+                    user_result[topic] = {"percentile": "Insufficient data", "value": "Insufficient data"}
+            else:
+                # User has no score for this topic
+                user_result[topic] = {"percentile": "Not attempted", "value": "Not attempted"}
+        result[user_id] = user_result
+    return result
+
+
+def calculate_time_spent_stats_by_topic(df: pd.DataFrame) -> Dict:
+    """
+    Calculates overall statistics (min, 1st quartile, median, 3rd quartile, max, mean, std_dev)
+    for time spent by topic.
+
+    Args:
+        df: The student performance dataframe with columns 'user_id', 'topic', 'time_taken'.
+
+    Returns:
+        A dictionary of overall statistics by topic.
+        Example:
+        {
+            "topic_one": {
+                "min": 10,
+                "first_q": 20,
+                "median": 30,
+                "third_q": 40,
+                "max": 50,
+                "mean": 30,
+                "std_dev": 10
+            },
+            "topic_two": {
+                "min": 15,
+                "first_q": 25,
+                "median": 35,
+                "third_q": 45,
+                "max": 55,
+                "mean": 35,
+                "std_dev": 15
+            }
+        }
+    """
+    data = df.copy()
+    grouped = data.groupby(['user_id', 'topic'])
+
+    # Calculate total time for each group
+    total_times = grouped['time_taken'].sum().reset_index()
+
+    overall_stats = {}
+    topics = data['topic'].unique()
+
+    for topic in topics:
+        topic_times = total_times[total_times['topic'] == topic]['time_taken']
+
+        if not topic_times.empty:
+            overall_stats[topic] = {
+                "min": round(topic_times.min(), 1),
+                "first_q": round(topic_times.quantile(0.25), 1),
+                "median": round(topic_times.median(), 1),
+                "third_q": round(topic_times.quantile(0.75), 1),
+                "max": round(topic_times.max(), 1),
+                "mean": round(topic_times.mean(), 1),
+                "std_dev": round(topic_times.std(), 1)
+            }
+        else:
+            overall_stats[topic] = {
+                "min": None,
+                "first_q": None,
+                "median": None,
+                "third_q": None,
+                "max": None,
+                "mean": None,
+                "std_dev": None
+            }
+
+    return overall_stats
+
+
+def calculate_time_spent_percentiles_batch_by_topic(df: pd.DataFrame) -> Dict:
+    """
+    Calculates percentiles for time spent by topic.
+    Lower time = higher percentile.
+
+    Args:
+        df: The student performance dataframe with columns 'user_id', 'topic', 'time_taken'.
+
+    Returns:
+        A dictionary of percentiles and values by user_id and topic.
+    """
+    data = df.copy()
+    grouped = data.groupby(['user_id', 'topic'])
+    
+    # Calculate total time for each group
+    total_times = grouped['time_taken'].sum().reset_index()
+    result = {}
+    
+    # Get unique topics
+    topics = data['topic'].unique()
+    
+    # For each user
+    for user_id in data['user_id'].unique():
+        user_result = {}
+        
+        # For each topic
+        for topic in topics:
+            # Get all times for this topic across all users who attempted it
+            topic_times = total_times[
+                (total_times['topic'] == topic)
+            ]['time_taken'].fillna(0)
+            
+            # Get this user's time for this topic
+            user_time = total_times[
+                (total_times['user_id'] == user_id) &
+                (total_times['topic'] == topic)
+            ]['time_taken']
+            
+            # If the user has a time for this topic
+            if not user_time.empty and user_time.iloc[0] > 0:
+                user_time_val = user_time.iloc[0]
+                
+                # Calculate percentile (percentage of times that are higher)
+                # For time, LOWER is better so we want percentage of scores HIGHER than user
+                if len(topic_times) > 1:  # Need at least 2 data points
+                    percentile = 100 - percentileofscore(topic_times, user_time_val, kind='rank')
+                    
+                    # Add topic percentile
+                    user_result[topic] = {"percentile": round(percentile, 2), "value": user_time_val}
+                else:
+                    # Not enough data for comparison
+                    user_result[topic] = {"percentile": "Insufficient data", "value": "Insufficient data"}
+            else:
+                # User has no time for this topic
+                user_result[topic] = {"percentile": "Not attempted", "value": "Not attempted"}
+        result[user_id] = user_result
+    return result
+
 
 def generate_section_two(batch_df: pd.DataFrame) -> Dict:
     """
@@ -516,6 +780,12 @@ def generate_section_two(batch_df: pd.DataFrame) -> Dict:
     percent_correct_percentile_batch_by_test_dict = calculate_percent_correct_percentile_batch_by_test(batch_df)
     section_two_dict["percent_correct"]["by_test"]["all_users"] = percent_correct_percentile_batch_by_test_dict
 
+    section_two_dict["percent_correct"]["by_topic"] = {}
+    percent_correct_stats_by_topic_dict = calculate_percent_correct_stats_by_topic(batch_df)
+    section_two_dict["percent_correct"]["by_topic"]["overall"] = percent_correct_stats_by_topic_dict
+    percent_correct_percentiles_batch_by_topic_dict = calculate_percent_correct_percentiles_batch_by_topic(batch_df)
+    section_two_dict["percent_correct"]["by_topic"]["all_users"] = percent_correct_percentiles_batch_by_topic_dict
+
     section_two_dict["percent_correct"]["by_topic_and_subtopic"] = {}
     percent_correct_stats_by_topic_subtopic_dict = calculate_percent_correct_stats_by_topic_subtopic(batch_df)
     section_two_dict["percent_correct"]["by_topic_and_subtopic"]["overall"] = percent_correct_stats_by_topic_subtopic_dict
@@ -527,6 +797,12 @@ def generate_section_two(batch_df: pd.DataFrame) -> Dict:
     section_two_dict["time_spent"]["by_test"]["overall"] = time_spent_stats_by_test_dict
     time_spent_percentiles_batch_by_test_dict = calculate_time_spent_percentiles_batch_by_test(batch_df)
     section_two_dict["time_spent"]["by_test"]["all_users"] = time_spent_percentiles_batch_by_test_dict
+
+    section_two_dict["time_spent"]["by_topic"] = {}
+    time_spent_stats_by_topic_dict = calculate_time_spent_stats_by_topic(batch_df)
+    section_two_dict["time_spent"]["by_topic"]["overall"] = time_spent_stats_by_topic_dict
+    time_spent_percentiles_batch_by_topic_dict = calculate_time_spent_percentiles_batch_by_topic(batch_df)
+    section_two_dict["time_spent"]["by_topic"]["all_users"] = time_spent_percentiles_batch_by_topic_dict
 
     section_two_dict["time_spent"]["by_topic_and_subtopic"] = {}
     time_spent_stats_by_topic_subtopic_dict = calculate_time_spent_stats_by_topic_subtopic(batch_df)

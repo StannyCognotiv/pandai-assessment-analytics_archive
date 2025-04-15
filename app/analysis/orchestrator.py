@@ -2,17 +2,21 @@ from datetime import datetime
 import os
 import sys
 from analysis.section_one import generate_section_one
-from analysis.section_three import generate_section_three
 from analysis.section_two import generate_section_two
+from analysis.section_three import generate_section_three
+
+from app_types.misc import GenerateReportsRequestDict
 from utils.db_utils import get_report_s3_key, save_report_to_db
+from utils.df_utils import read_json_convert_to_df, replace_nan_with_none 
+from utils.doc_utils import convert_figs_to_png, generate_single_report, save_json, load_json
+from utils.log_utils import logger
+from utils.misc_utils import TMP_OUTPUT_DIR
 from utils.s3_utils import generate_presigned_url, upload_report_to_s3
-from utils.doc_utils import convert_figs_to_png, generate_single_report
+
 from pdf_generator.section_one import get_section1_figures
 from pdf_generator.section_two import get_section2_figures
-from utils.misc_utils import TMP_OUTPUT_DIR
-from utils.df_utils import read_json_convert_to_df, replace_nan_with_none 
-from app_types.misc import GenerateReportsRequestDict
-from utils.log_utils import logger
+from pdf_generator.section_three import get_section3_figures
+
 
 def process_analytics(data: GenerateReportsRequestDict):
     orchestrator = AnalysisOrchestrator(data)
@@ -22,6 +26,7 @@ def get_report_url(test_id: str, test_assignment_id: str, student_id: str):
     report_key = get_report_s3_key(test_id, test_assignment_id, student_id)
 
     return generate_presigned_url(report_key)
+
 
 class AnalysisOrchestrator:
     def __init__(self, assignment_data: GenerateReportsRequestDict):
@@ -47,7 +52,6 @@ class AnalysisOrchestrator:
         if os.path.exists(self.tmp_dir_name):
             os.system(f"rm -rf {self.tmp_dir_name}")
 
-
     def orchestrate_analysis(self):
         try:
             logger.info(f"Starting analysis for test")
@@ -56,37 +60,60 @@ class AnalysisOrchestrator:
             self.create_tmp_dir()
 
             df = read_json_convert_to_df(self.data)
-            section_one_dict = generate_section_one(df)
-            section_one_dict_clean = replace_nan_with_none(section_one_dict)
-            section_two_dict = generate_section_two(df)
-            section_three_dict = generate_section_three(df)
-            analysis_dict = {
-                "section_one": section_one_dict_clean,
-                "section_two": section_two_dict,
-                "section_three": section_three_dict
-            }
-            logger.info(f"Analysis complete, converting to PDF")
+            
+            for user_id in df['user_id'].unique():
+                user_df = df[df['user_id']==user_id].copy()
 
-            section_one_figures = get_section1_figures(analysis_dict["section_one"])
-            convert_figs_to_png(section_one_figures, f"{self.tmp_dir_name}/common")
+                # generate section one contents
+                section_one_dict = generate_section_one(user_df)
+                section_one_dict_clean = replace_nan_with_none(section_one_dict)
+                
+                section_one_figures, section_one_dict = get_section1_figures(section_one_dict_clean)
+                convert_figs_to_png(section_one_figures, f"{self.tmp_dir_name}/learners/{user_id}")
+
+                # generate section three contents
+                section_three_dict_incomplete = generate_section_three(user_df)
+                section_three_dict = get_section3_figures(section_three_dict_incomplete)
+                
+                # save dictionaries from section one and three to json
+                combined_dict = {
+                    "section_one": section_one_dict,
+                    "section_three": section_three_dict
+                }
+                save_json(combined_dict, f"{self.tmp_dir_name}/learners/{user_id}", "combined_dict.json")
+
+            # generate section 2 contents
+            section_two_dict = generate_section_two(df)
+
+            logger.info(f"Analysis complete, converting to PDF")
 
             test_id = self.data["test_id"]
             test_assignment_id = self.data["test_assignment_id"]
             for res in self.data["students_result"]: 
-                learner_id = res["user_id"]
-                learner_score = list(filter(lambda x: x["user_id"] == learner_id, self.data["students_result"]))[0] 
+                user_id = res["user_id"]
+                user_score = res["total_score"]
                 max_score = self.data["maximum_score"]
                 datetime_generated = datetime.now() 
                 test_id = self.data["test_id"]
+                combined_dict = load_json(f"{self.tmp_dir_name}/learners/{user_id}/combined_dict.json")
 
-                section_two_figures = get_section2_figures(analysis_dict["section_two"], res["user_id"]) 
-                convert_figs_to_png(section_two_figures, f"{self.tmp_dir_name}/learners/{learner_id}")
+                section_two_figures = get_section2_figures(section_two_dict, res["user_id"]) 
+                convert_figs_to_png(section_two_figures, f"{self.tmp_dir_name}/learners/{user_id}")
 
-                user_report_path = generate_single_report(f"{self.tmp_dir_name}/common", f"{self.tmp_dir_name}/learners/{learner_id}", learner_id, datetime_generated, learner_score, max_score, test_id, analysis_dict["section_three"], f"{self.tmp_dir_name}/report_output")
+                user_report_path = generate_single_report(f"{self.tmp_dir_name}/common", 
+                                                          f"{self.tmp_dir_name}/learners/{user_id}", 
+                                                          user_id, 
+                                                          datetime_generated, 
+                                                          user_score, 
+                                                          max_score, 
+                                                          test_id, 
+                                                          combined_dict,
+                                                          "static/report_template.docx",
+                                                          f"{self.tmp_dir_name}/report_output")
 
-                s3_key = upload_report_to_s3(user_report_path, learner_id, test_id, test_assignment_id, datetime_generated)
+                s3_key = upload_report_to_s3(user_report_path, user_id, test_id, test_assignment_id, datetime_generated)
                 
-                save_report_to_db(learner_id, test_id, test_assignment_id, datetime_generated, s3_key)
+                save_report_to_db(user_id, test_id, test_assignment_id, datetime_generated, s3_key)
 
             # Cleanup tmp dir after analysis
             logger.info(f"Cleaning up tmp dir...")
