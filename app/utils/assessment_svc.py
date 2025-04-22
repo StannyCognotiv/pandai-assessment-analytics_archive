@@ -4,14 +4,15 @@ from utils.log_utils import logger
 
 verify_ssl = False if os.getenv("ENV") == "DEV" else True
 
-def send_analytics_to_assessment_webhook(webhook_url: str, test_assignment_id: str, user_id: str, report_url: str):
+def send_analytics_to_assessment_webhook(webhook_url: str, test_assignment_id: str, user_id: str, report_url: str, attempt_no: int):
     logger.info(f"Sending webhook to Assessment")
     payload = {
         "type": "assessment-analysis:completed",
         "data": {
             "test_assignment_id": test_assignment_id,
             "user_id": user_id,
-            "report_url": report_url
+            "report_url": report_url,
+            "attempt_no": attempt_no
         }
     }
 
