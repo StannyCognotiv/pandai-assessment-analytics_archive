@@ -1,14 +1,15 @@
 from datetime import datetime
 import os
 import subprocess
-from typing import Dict, List
+import json
+from typing import Dict, List, Any
 from matplotlib import pyplot as plt
 from docxtpl import DocxTemplate, InlineImage
 from docx.shared import Mm
 from dotenv import load_dotenv
 from app_types.misc import GenerateReportsRequestDict
 from db.models import Report
-from db.db_conn import session
+# from db.db_conn import session
 
 load_dotenv()
 
@@ -21,10 +22,62 @@ def convert_figs_to_png(figures: Dict[str, plt.Figure], output_dir: str):
     for fig_title, fig in figures.items():
         fig.savefig(f"{output_dir}/{fig_title}.png")
 
+def save_json(data_dict: Dict[str, Any], output_dir: str, file_name: str):
+    """
+    Saves a dictionary as a JSON file to the specified directory.
 
-def generate_single_report(common_images_dir: str, users_images_dir: str, learner_id: str, datetime_generated: datetime, learner_score: int, max_score: int, test_id: str, section_three_data, output_dir: str):
+    Args:
+        data_dict (Dict[str, Any]): The dictionary to save.
+        output_dir (str): The directory where the JSON file will be saved.
+        file_name (str): The name of the JSON file (with .json extension).
+
+    Raises:
+        ValueError: If the file_name does not end with '.json'.
+        OSError: If the output directory does not exist and cannot be created.
+    """
+    if not file_name.endswith('.json'):
+        raise ValueError("The file name must end with '.json'")
+    
+    # Ensure the output directory exists
+    os.makedirs(output_dir, exist_ok=True)
+    
+    # Full path to save the JSON file
+    file_path = os.path.join(output_dir, file_name)
+    
+    # Save the dictionary as a JSON file
+    with open(file_path, 'w', encoding='utf-8') as json_file:
+        json.dump(data_dict, json_file, indent=4)
+    
+    print(f"JSON file saved successfully at: {file_path}")
+
+
+def load_json(filepath: str) -> Dict[str, Any]:
+    """
+    Loads a JSON file and returns its contents as a dictionary.
+
+    Args:
+        filepath (str): The full path to the JSON file.
+
+    Returns:
+        Dict[str, Any]: The content of the JSON file as a dictionary.
+
+    Raises:
+        FileNotFoundError: If the specified JSON file does not exist.
+        json.JSONDecodeError: If the JSON file is invalid or cannot be parsed.
+    """
+    if not os.path.exists(filepath):
+        raise FileNotFoundError(f"The file '{filepath}' does not exist.")
+    
+    # Load and parse the JSON file
+    with open(filepath, 'r', encoding='utf-8') as json_file:
+        data = json.load(json_file)
+    
+    return data
+
+
+def generate_single_report(common_images_dir: str, users_images_dir: str, learner_id: str, datetime_generated: datetime, learner_score: int, max_score: int, test_id: str, combined_dict: Dict, template_path: str, output_dir: str):
     image_size = 150
-    doc = DocxTemplate("static/report_template.docx")
+    doc = DocxTemplate(template_path)
     docx_report_path = f"{output_dir}/{learner_id}_report.docx"
     pdf_report_path = f"{output_dir}/{learner_id}_report.pdf"
     
@@ -37,40 +90,43 @@ def generate_single_report(common_images_dir: str, users_images_dir: str, learne
             "date_generated": ""
         },
         "section_one": {
-            "basic_summary": "",
+            "basic_summary": {
+                "score": "",
+            },
+            "percent_correct_by_topic": {
+                "graph": "",
+                "best_topic": "",
+                "worst_topic": ""
+            },
             "percent_correct_by_topic_and_subtopic": {
                 "graph": "",
-                "best_topics": [],
-                "worst_topics": []
+                "band_one": "",
+                "band_two": "",
+                "band_three": "",
+                "band_four": "",
+                "band_five": "",
+
             },
             "percent_correct_by_complexity_and_type": {
                 "graph": "",
-                "best_topics": [],
-                "worst_topics": []
             },
             "time_by_topic": {
                 "graph": "",
-                "best_topics": [],
-                "worst_topics": []
             },
-            "time_by_complexity_and_type": {
+            "time_by_topic_and_subtopic": {
                 "graph": "",
-                "best_topics": [],
-                "worst_topics": []
             },
-            "overall_summary": {
-                "awareness_bands": "",
-                "topic_strength_bands": ""
-            }
         },
         "section_two": {
             "percentile_percent_correct_overall": "",
+            "percentile_percent_correct_by_topic": "",
             "percentile_percent_correct_by_subtopic": "",
             "percentile_time_spent_overall": "",
+            "percentile_time_spent_by_topic": "",
             "percentile_time_spent_by_subtopic": "",
         },
         "section_three": {
-            "weakest_topics": [],
+            "weakest_topics": "",
             "weakest_metric": "",
             "studying_techniques": []
         }
@@ -85,37 +141,36 @@ def generate_single_report(common_images_dir: str, users_images_dir: str, learne
     context["cover_page"]["date_generated"] = datetime_generated.strftime("%Y-%m-%d")
 
     # Section One
-    context["section_one"]["basic_summary"]: f"{learner_score} / {max_score}"
+    context["section_one"]["basic_summary"]["score"] = f"{learner_score} / {max_score}"
+
+    context["section_one"]["percent_correct_by_topic"]["graph"] = InlineImage(doc, f"{users_images_dir}/percent_correct_by_topic.png", width=Mm(image_size))
+    context["section_one"]["percent_correct_by_topic"]["best_topic"] = combined_dict['section_one']['best_worst_topics']['best_subject']
+    context["section_one"]["percent_correct_by_topic"]["worst_topic"] = combined_dict['section_one']['best_worst_topics']['worst_subject']
     
-    context["section_one"]["percent_correct_by_topic_and_subtopic"]["graph"] = InlineImage(doc, f"{common_images_dir}/percent_correct_by_topic_and_subtopic.png", width=Mm(image_size))
-    context["section_one"]["percent_correct_by_topic_and_subtopic"]["best_topics"] = []
-    context["section_one"]["percent_correct_by_topic_and_subtopic"]["worst_topics"] = []
+    context["section_one"]["percent_correct_by_topic_and_subtopic"]["graph"] = InlineImage(doc, f"{users_images_dir}/percent_correct_by_topic_and_subtopic.png", width=Mm(image_size))
+    context["section_one"]["percent_correct_by_topic_and_subtopic"]["band_one"] = combined_dict['section_one']['topic_strength_bands']['band_one']
+    context["section_one"]["percent_correct_by_topic_and_subtopic"]["band_two"] = combined_dict['section_one']['topic_strength_bands']['band_two']
+    context["section_one"]["percent_correct_by_topic_and_subtopic"]["band_three"] = combined_dict['section_one']['topic_strength_bands']['band_three']
+    context["section_one"]["percent_correct_by_topic_and_subtopic"]["band_four"] = combined_dict['section_one']['topic_strength_bands']['band_four']
+    context["section_one"]["percent_correct_by_topic_and_subtopic"]["band_five"] = combined_dict['section_one']['topic_strength_bands']['band_five']
 
-    context["section_one"]["percent_correct_by_complexity_and_type"]["graph"] = InlineImage(doc, f"{common_images_dir}/percent_correct_by_complexity_and_type.png", width=Mm(image_size))
-    context["section_one"]["percent_correct_by_complexity_and_type"]["best_topics"] = []
-    context["section_one"]["percent_correct_by_complexity_and_type"]["worst_topics"] = []
+    context["section_one"]["percent_correct_by_complexity_and_type"]["graph"] = InlineImage(doc, f"{users_images_dir}/percent_correct_by_complexity_and_type.png", width=Mm(image_size))
 
-    context["section_one"]["time_by_topic"]["graph"] = InlineImage(doc, f"{common_images_dir}/time_spent_by_topic_and_subtopic.png", width=Mm(image_size))
-    context["section_one"]["time_by_topic"]["best_topics"] = []
-    context["section_one"]["time_by_topic"]["worst_topics"] = []
-
-    context["section_one"]["time_by_complexity_and_type"]["graph"] = InlineImage(doc, f"{common_images_dir}/time_spent_by_complexity_and_type.png", width=Mm(image_size))
-    context["section_one"]["time_by_complexity_and_type"]["best_topics"] = []
-    context["section_one"]["time_by_complexity_and_type"]["worst_topics"] = []
-
-    context["section_one"]["overall_summary"]["awareness_bands"] = InlineImage(doc, f"{common_images_dir}/awareness_bands.png", width=Mm(image_size))
-    context["section_one"]["overall_summary"]["topic_strength_bands"] = InlineImage(doc, f"{common_images_dir}/topic_strength_bands.png", width=Mm(image_size))
+    context["section_one"]["time_by_topic"]["graph"] = InlineImage(doc, f"{users_images_dir}/time_spent_by_topic.png", width=Mm(image_size))
+    context["section_one"]["time_by_topic_and_subtopic"]["graph"] = InlineImage(doc, f"{users_images_dir}/time_spent_by_topic_and_subtopic.png", width=Mm(image_size))
 
     # Section Two
     context["section_two"]["percentile_percent_correct_overall"] = InlineImage(doc, f"{users_images_dir}/percentile_percent_correct_overall.png", width=Mm(image_size))
+    context["section_two"]["percentile_percent_correct_by_topic"] = InlineImage(doc, f"{users_images_dir}/percentile_percent_correct_by_topic.png", width=Mm(image_size))
     context["section_two"]["percentile_percent_correct_by_subtopic"] = InlineImage(doc, f"{users_images_dir}/percentile_percent_correct_by_subtopic.png", width=Mm(image_size))
     context["section_two"]["percentile_time_spent_overall"] = InlineImage(doc, f"{users_images_dir}/percentile_time_spent_overall.png", width=Mm(image_size))
+    context["section_two"]["percentile_time_spent_by_topic"] = InlineImage(doc, f"{users_images_dir}/percentile_time_spent_topic.png", width=Mm(image_size))
     context["section_two"]["percentile_time_spent_by_subtopic"] = InlineImage(doc, f"{users_images_dir}/percentile_time_spent_by_subtopic.png", width=Mm(image_size))
 
     # Section Three
-    context["section_three"]["weakest_topics"] = section_three_data["competencies"]
-    context["section_three"]["weakest_metric"] = section_three_data["skills"]["name"]
-    context["section_three"]["studying_techniques"] = section_three_data["skills"]["methods"]
+    context["section_three"]["weakest_topics"] = combined_dict['section_three']['weakest_subtopics_string']
+    context["section_three"]["weakest_metric"] = combined_dict['section_three']["recommendation"]["name"]
+    context["section_three"]["studying_techniques"] = combined_dict['section_three']["recommendation"]["methods"]
 
     doc.render(context)
     doc.save(docx_report_path)
@@ -124,6 +179,7 @@ def generate_single_report(common_images_dir: str, users_images_dir: str, learne
 
     # Return path to PDF 
     return pdf_report_path
+
 
 def convert_to_pdf(docx_path: str, pdf_output_path: str):
     """Convert DOCX to PDF using LibreOffice (`soffice`) in headless mode"""

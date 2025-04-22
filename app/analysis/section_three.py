@@ -42,68 +42,9 @@ def get_weakest_subtopics(
     for item in ranked_list[:top_k]:
         weakest_subtopics.append((item[1], item[2]))
 
-    return ranked_list, {"competencies": weakest_subtopics}
+    weakest_subtopics_string = ", ".join(f"{x[0]} - {x[1]}" for x in weakest_subtopics)
 
-
-KNOWLEDGE_RECOMMENDATIONS = {
-    "name": "knowledge",
-    "methods": [
-        {
-            "name": "Flashcard Drills",
-            "desc": "Use physical or digital flashcards to quiz yourself on key terms, formulas, or definitions. Regular, spaced repetition helps reinforce long-term recall.",
-        },
-        {
-            "name": "Mnemonic Devices",
-            "desc": "Create acronyms, rhymes, or mental “hooks” (like “PEMDAS” for the order of operations). Mnemonics help you retrieve information quickly by linking it to a memorable phrase or pattern.",
-        },
-        {
-            "name": "Summarizing & Note-Taking",
-            "desc": "Write concise summaries of what you’ve learned. The act of rephrasing content in your own words strengthens your ability to remember essential points.",
-        },
-    ],
-}
-
-APPLICATION_RECOMMENDATIONS = {
-    "name": "Application",
-    "methods": [
-        {
-            "name": "Problem-Based Learning (PBL)",
-            "desc": "Solve real-world problems or case studies that require using the concepts you’ve studied. This hands-on approach bridges theory and practice.",
-        },
-        {
-            "name": "Teaching Others",
-            "desc": "Explain concepts to peers or family members. Teaching forces you to organize knowledge and demonstrate practical understanding, which helps internalize the material.",
-        },
-        {
-            "name": "Simulation or Role-Playing",
-            "desc": "Place yourself in a scenario (e.g., a mock business negotiation or scientific experiment) where you must apply theoretical concepts in a realistic context, solidifying your ability to use what you’ve learned.",
-        },
-    ],
-}
-
-COMPREHENSION_RECOMMENDATIONS = {
-    "name": "High Comprehension",
-    "methods": [
-        {
-            "name": "Debate & Discussion",
-            "desc": "Engage in structured debates or group discussions. Weigh opposing arguments, question assumptions, and defend positions based on evidence, sharpening critical thinking.",
-        },
-        {
-            "name": "Peer Review or Critique",
-            "desc": "Evaluate classmates’ or colleagues’ work and provide constructive feedback. Assessing others’ reasoning trains you to spot logical flaws and strengthen your own evaluative skills.",
-        },
-        {
-            "name": "Compare & Contrast",
-            "desc": "Draw parallels and distinctions between similar or competing theories, concepts, or methods. Identifying subtle differences and similarities deepens your ability to judge merit and relevance.",
-        },
-    ],
-}
-
-RECOMMENDATIONS_BY_COMPLEXITY = {
-    "knowledge": KNOWLEDGE_RECOMMENDATIONS,
-    "Application": APPLICATION_RECOMMENDATIONS,
-    "High Comprehension": COMPREHENSION_RECOMMENDATIONS,
-}
+    return ranked_list, {"competencies": weakest_subtopics, "weakest_subtopics_string": weakest_subtopics_string}
 
 
 def get_complexity_scores(df: pd.DataFrame) -> List[Dict]:
@@ -158,7 +99,7 @@ def get_weakest_complexity_recommendation(df: pd.DataFrame) -> Dict:
     """
     ranked_complexity = get_complexity_scores(df)
     weakest_complexity = ranked_complexity[0]["complexity"]
-    return {"skills": RECOMMENDATIONS_BY_COMPLEXITY[weakest_complexity]}
+    return {"skill_to_improve": weakest_complexity}
 
 
 def generate_section_three(df: pd.DataFrame) -> Dict:
@@ -181,8 +122,11 @@ def generate_section_three(df: pd.DataFrame) -> Dict:
 
     _, weakest_subtopics_dict = get_weakest_subtopics(df)
     section_three_dict["competencies"] = weakest_subtopics_dict["competencies"]
+    section_three_dict["weakest_subtopics_string"] = weakest_subtopics_dict["weakest_subtopics_string"]
 
     complexity_recommendation_dict = get_weakest_complexity_recommendation(df)
-    section_three_dict["skills"] = complexity_recommendation_dict["skills"]
+    section_three_dict["skill_to_improve"] = complexity_recommendation_dict["skill_to_improve"]
 
     return section_three_dict
+
+

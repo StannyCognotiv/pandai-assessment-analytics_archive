@@ -1,6 +1,4 @@
 from pydantic import BaseModel
-
-from pydantic import BaseModel
 from typing import List, Optional
 
 class QuestionResult(BaseModel):

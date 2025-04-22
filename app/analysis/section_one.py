@@ -35,6 +35,45 @@ def get_overall_score_summary(df: pd.DataFrame) -> Dict:
     return {"overall_score_summary": overall_score_summary}
 
 
+def get_percent_correct_by_topic(df: pd.DataFrame) -> Dict:
+    """
+    Calculates the percentage of correct answers by topic.
+
+    Args:
+        df: DataFrame with 'topic', 'obtained_score', and 'total_score' columns.
+
+    Returns:
+        A dictionary representing the percentage of correct answers by topic and subtopic.
+        Example: {'percent_correct': {'by_topic': {'topic_one': 0.6}}}
+    """
+    if df.empty:
+        return {"percent_correct": {"by_topic": {}}}
+
+    grouped = df.groupby("topic")
+
+    result = {}
+    values = {}
+    for topic, group in grouped:
+        total_score = group["total_score"].sum()
+        obtained_score = group["obtained_score"].sum()
+
+        if total_score == 0:
+            percentage_correct = np.nan
+        else:
+            percentage_correct = obtained_score / total_score
+
+        if topic not in result:
+            result[topic] = {}
+            values[topic] = {}
+
+        result[topic] = round(percentage_correct, 5)
+        values[topic]['total'] = total_score
+        values[topic]['obtained'] = obtained_score
+
+    return {"percent_correct": {"by_topic": result, "by_topic_values": values}}
+
+
+
 def get_percent_correct_by_topic_subtopic(df: pd.DataFrame) -> Dict:
     """
     Calculates the percentage of correct answers by topic and subtopic.
@@ -52,9 +91,11 @@ def get_percent_correct_by_topic_subtopic(df: pd.DataFrame) -> Dict:
     grouped = df.groupby(["topic", "sub_topic"])
 
     result = {}
+    values = {}
     for (topic, sub_topic), group in grouped:
         total_score = group["total_score"].sum()
         obtained_score = group["obtained_score"].sum()
+
 
         if total_score == 0:
             percentage_correct = np.nan
@@ -63,10 +104,45 @@ def get_percent_correct_by_topic_subtopic(df: pd.DataFrame) -> Dict:
 
         if topic not in result:
             result[topic] = {}
+            values[topic] = {}
+
+        if sub_topic not in values[topic]:
+            values[topic][sub_topic] = {}
 
         result[topic][sub_topic] = round(percentage_correct, 5)
+        values[topic][sub_topic]['total'] = total_score
+        values[topic][sub_topic]['obtained'] = obtained_score
 
-    return {"percent_correct": {"by_topic_and_subtopic": result}}
+    return {"percent_correct": {"by_topic_and_subtopic": result, "by_topic_and_subtopic_values": values}}
+
+
+def get_time_spent_by_topic(df: pd.DataFrame) -> Dict:
+    """
+    Calculates the total time spent by topic.
+
+    Args:
+        df: DataFrame with 'topic' and 'time_taken' columns.
+
+    Returns:
+        A dictionary with the total time spent by topic and subtopic.
+        Example: {'time_spent': {'by_topic': {'topic_one': 100}}}
+    """
+    if df.empty:
+        return {"time_spent": {"by_topic": {}}}
+
+    # Group by topic and sub_topic
+    grouped = df.groupby("topic")
+
+    result = {}
+    for (topic), group in grouped:
+        total_time = group["time_taken"].sum()
+
+        if topic not in result:
+            result[topic] = {}
+
+        result[topic] = total_time
+
+    return {"time_spent": {"by_topic": result}}
 
 
 def get_time_spent_by_topic_subtopic(df: pd.DataFrame) -> Dict:
@@ -399,15 +475,22 @@ def generate_section_one(df: pd.DataFrame) -> Dict:
     section_one_dict["overall_score_summary"] = overall_score_summary_dict["overall_score_summary"]
 
     # Percent Correct
+    percent_correct_by_topic_dict = get_percent_correct_by_topic(df)
+    section_one_dict["percent_correct"] = percent_correct_by_topic_dict["percent_correct"]
+
     percent_correct_by_topic_subtopic_dict = get_percent_correct_by_topic_subtopic(df)
-    section_one_dict["percent_correct"] = percent_correct_by_topic_subtopic_dict["percent_correct"]
+    section_one_dict["percent_correct"]["by_topic_and_subtopic"] = percent_correct_by_topic_subtopic_dict["percent_correct"]["by_topic_and_subtopic"]
+    section_one_dict["percent_correct"]["by_topic_and_subtopic_values"] = percent_correct_by_topic_subtopic_dict["percent_correct"]["by_topic_and_subtopic_values"]
 
     percent_correct_by_topic_subtopic_complexity_type_dict = get_percent_correct_by_topic_subtopic_complexity_type(df)
     section_one_dict["percent_correct"]["by_complexity_and_type"] = percent_correct_by_topic_subtopic_complexity_type_dict["by_complexity_and_type"]
 
     # Time Spent
+    time_spent_by_topic_dict = get_time_spent_by_topic(df)
+    section_one_dict["time_spent"] = time_spent_by_topic_dict["time_spent"]
+
     time_spent_by_topic_subtopic_dict = get_time_spent_by_topic_subtopic(df)
-    section_one_dict["time_spent"] = time_spent_by_topic_subtopic_dict["time_spent"]
+    section_one_dict["time_spent"]['by_topic_and_subtopic'] = time_spent_by_topic_subtopic_dict["time_spent"]['by_topic_and_subtopic']
 
     time_spent_by_topic_subtopic_complexity_type_dict = get_time_spent_by_topic_subtopic_complexity_type(df)
     section_one_dict["time_spent"]["by_complexity_and_type"] = time_spent_by_topic_subtopic_complexity_type_dict["by_complexity_and_type"]
