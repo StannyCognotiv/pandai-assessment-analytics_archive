@@ -12,6 +12,7 @@ from utils.doc_utils import convert_figs_to_png, generate_single_report, save_js
 from utils.log_utils import logger
 from utils.misc_utils import TMP_OUTPUT_DIR
 from utils.s3_utils import generate_presigned_url, upload_report_to_s3
+from utils.assessment_svc import send_analytics_to_assessment_webhook
 
 from pdf_generator.section_one_viet import get_section1_figures
 from pdf_generator.section_two_viet import get_section2_figures
@@ -32,6 +33,9 @@ class AnalysisOrchestratorViet:
     def __init__(self, assignment_data: GenerateReportsRequestDict):
         self.data = assignment_data
         self.tmp_dir_name = f"{TMP_OUTPUT_DIR}_{datetime.now().strftime('%Y%m%d%H%M%S')}"
+
+        if assignment_data["webhook_url"]:
+            self.webhook_url = assignment_data["webhook_url"]
 
     def create_tmp_dir(self):
         if not os.path.exists(self.tmp_dir_name):
@@ -114,6 +118,11 @@ class AnalysisOrchestratorViet:
                 s3_key = upload_report_to_s3(user_report_path, user_id, test_id, test_assignment_id, datetime_generated)
                 
                 save_report_to_db(user_id, test_id, test_assignment_id, datetime_generated, s3_key)
+
+                # Send webhook to pandai assessment service
+                if self.webhook_url:
+                    report_url = get_report_url(test_id, test_assignment_id, user_id)
+                    send_analytics_to_assessment_webhook(self.webhook_url, test_assignment_id, report_url)
 
             # Cleanup tmp dir after analysis
             logger.info(f"Cleaning up tmp dir...")
