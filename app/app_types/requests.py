@@ -24,9 +24,9 @@ class GenerateReportsRequest(BaseModel):
     test_id: str
     test_assignment_id: str 
     number_of_questions: int
-    number_of_mcq_questions: int
-    number_of_tf_questions: int
-    number_of_long_answer_questions: int
-    number_of_short_answer_questions: int
+    # number_of_mcq_questions: int
+    # number_of_tf_questions: int
+    # number_of_long_answer_questions: int
+    # number_of_short_answer_questions: int
     maximum_score: int
     students_result: List[StudentResult]

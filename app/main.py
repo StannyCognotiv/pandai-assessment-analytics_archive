@@ -1,4 +1,4 @@
-from fastapi import FastAPI, BackgroundTasks
+from fastapi import FastAPI, BackgroundTasks, HTTPException
 from psycopg2 import OperationalError
 from sqlalchemy import text
 from app_types.responses import GenerateReportsResponse, GetReportResponse, HealthResponse
@@ -38,6 +38,8 @@ async def generate_reports(data: GenerateReportsRequest, background_tasks: Backg
 @app.get("/get-report/{test_id}/{test_assignment_id}/{learner_id}", response_model=GetReportResponse)
 def get_report(test_id: str, test_assignment_id: str, learner_id: str):
     report_url = get_report_url(test_id, test_assignment_id, learner_id)
+    if not report_url:
+        raise HTTPException(status_code=404, detail="Report not found or not generated yet.")
     return GetReportResponse(
         message="Report generated successfully.",
         status="SUCCESS",

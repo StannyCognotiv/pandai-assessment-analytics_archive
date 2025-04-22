@@ -31,7 +31,7 @@ def get_report_url(test_id: str, test_assignment_id: str, student_id: str):
 class AnalysisOrchestrator:
     def __init__(self, assignment_data: GenerateReportsRequestDict):
         self.data = assignment_data
-        self.tmp_dir_name = f"{TMP_OUTPUT_DIR}_{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        self.tmp_dir_name = f"{TMP_OUTPUT_DIR}/{datetime.now().strftime('%Y%m%d%H%M%S')}"
 
     def create_tmp_dir(self):
         if not os.path.exists(self.tmp_dir_name):
