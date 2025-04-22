@@ -1,6 +1,4 @@
 from pydantic import BaseModel
-
-from pydantic import BaseModel
 from typing import List, Optional
 
 class QuestionResult(BaseModel):
@@ -32,3 +30,4 @@ class GenerateReportsRequest(BaseModel):
     # number_of_short_answer_questions: int
     maximum_score: int
     students_result: List[StudentResult]
+    webhook_url: str

@@ -1,4 +1,5 @@
-from typing import TypedDict, List
+from typing import List, TypedDict
+
 
 class QuestionResultDict(TypedDict):
     question_id: str
@@ -29,3 +30,4 @@ class GenerateReportsRequestDict(TypedDict):
     # number_of_short_answer_questions: int
     maximum_score: int
     students_result: List[StudentResultDict]  # List of student results
+    webhook_url: str
