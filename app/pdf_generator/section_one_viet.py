@@ -296,6 +296,13 @@ def visualise_percent_correct_by_complexity_and_type(data):
     df = pd.DataFrame.from_dict(structured_data, orient="index")
     df = df.sort_index()
 
+
+    df = df.apply(pd.to_numeric, errors='coerce')  # ensure all data is numeric
+    df = df.fillna(0)  # handle NaN values if any
+
+    print("DEBUG visualise_percent_correct_by_complexity_and_type")
+    print(df)
+
     plt.figure(figsize=(12, 8))
     sns.heatmap(df, annot=True, cmap='coolwarm_r', cbar_kws={'label': "Phần trăm chính xác"})
     plt.title("Phân tích hiệu suất theo mức độ phức hợp của nhận thức", fontsize=16)
