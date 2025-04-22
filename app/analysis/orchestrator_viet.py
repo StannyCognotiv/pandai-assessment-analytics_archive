@@ -122,7 +122,7 @@ class AnalysisOrchestratorViet:
                 # Send webhook to pandai assessment service
                 if self.webhook_url:
                     report_url = get_report_url(test_id, test_assignment_id, user_id)
-                    send_analytics_to_assessment_webhook(self.webhook_url, test_assignment_id, user_id, report_url)
+                    send_analytics_to_assessment_webhook(self.webhook_url, test_assignment_id, user_id, report_url, res["attempt_no"])
 
             # Cleanup tmp dir after analysis
             logger.info(f"Cleaning up tmp dir...")
