@@ -1,4 +1,5 @@
 {
+    "webhook_url": "https://assessment-api.trainingdna.net/webhook/v1/callback",
     "test_id": "3671b19b-96cd-4f8d-a295-650d0408ecc6",
     "test_assignment_id": "1cc26bec-5361-4c9f-86ab-966c2d5057ef",
     "number_of_questions": 25,

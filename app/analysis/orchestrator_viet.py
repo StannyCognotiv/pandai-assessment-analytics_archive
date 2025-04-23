@@ -32,7 +32,7 @@ def get_report_url(test_id: str, test_assignment_id: str, student_id: str):
 class AnalysisOrchestratorViet:
     def __init__(self, assignment_data: GenerateReportsRequestDict):
         self.data = assignment_data
-        self.tmp_dir_name = f"{TMP_OUTPUT_DIR}_{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        self.tmp_dir_name = f"{TMP_OUTPUT_DIR}/{datetime.now().strftime('%Y%m%d%H%M%S')}"
 
         if assignment_data["webhook_url"]:
             self.webhook_url = assignment_data["webhook_url"]
@@ -122,7 +122,7 @@ class AnalysisOrchestratorViet:
                 # Send webhook to pandai assessment service
                 if self.webhook_url:
                     report_url = get_report_url(test_id, test_assignment_id, user_id)
-                    send_analytics_to_assessment_webhook(self.webhook_url, test_assignment_id, report_url)
+                    send_analytics_to_assessment_webhook(self.webhook_url, test_assignment_id, user_id, report_url, res["attempt_no"])
 
             # Cleanup tmp dir after analysis
             logger.info(f"Cleaning up tmp dir...")
