@@ -1,7 +1,10 @@
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
+import numpy as np
 from pprint import pprint
+
+pd.set_option('future.no_silent_downcasting', True)
 
 EXPERTISE_MAPPING = {
       "low_rem": "Thấp\nGhi nhớ", "low_apply": "Thấp\nVận dụng", "low_eval": "Thấp\nĐánh giá",
@@ -294,6 +297,7 @@ def visualise_percent_correct_by_complexity_and_type(data):
             structured_data[key] = {EXPERTISE_MAPPING[k]: v for k, v in complexities.items() if k in EXPERTISE_MAPPING}  # Apply mapping
 
     df = pd.DataFrame.from_dict(structured_data, orient="index")
+    df = df.replace([None, 'None', 'NaN', 'nan'], np.nan).infer_objects(copy=False)
     df = df.sort_index()
 
 
@@ -334,6 +338,7 @@ def visualise_time_spent_by_topic(input_data):
 
     # Sort by Topic for consistent display
     df_sorted = df.sort_values('Topic', ascending=False)
+    x_max = df_sorted["Time Spent"].max()
 
     # Create figure and axis for horizontal orientation
     fig, ax = plt.subplots(figsize=(12, 4))
@@ -348,15 +353,28 @@ def visualise_time_spent_by_topic(input_data):
                     label=row['Topic'])
         bars.extend(bar)
 
-    # Add data labels with percentage and obtained/total
+    # Add data labels with dynamic positioning
     for i, (bar, (_, row)) in enumerate(zip(bars, df_sorted.iterrows())):
         label_text = f"{row['Time Spent']:.1f}"
-        ax.text(bar.get_width() + 1, 
+        width = bar.get_width()
+
+        # Dynamic positioning logic
+        if width > 0.8 * x_max:  # If bar is longer than x% of the chart width
+            # Place text inside the bar near the end
+            x_pos = width - (0.07 * x_max)  # x% padding from end
+            color = 'black'  # Use white text for inside dark bars
+        else:
+            # Place text outside the bar
+            x_pos = width + (0.03 * x_max)  # x% padding from end of bar
+            color = 'black'
+
+        ax.text(x_pos, 
                 bar.get_y() + bar.get_height()/2, 
                 label_text, 
                 va='center', 
                 fontweight='bold',  # Make text bold
-                fontsize=9
+                fontsize=9,
+                color=color
                 )
 
     # Formatting
@@ -439,6 +457,7 @@ def visualise_time_spent_by_topic_and_subtopic(input_data):
 
     # Sort each group (topic) individually by time spent
     df_sorted = df.sort_values(by=["Topic", "Subtopic"], ascending=[False, False])
+    x_max = df_sorted["Time Spent"].max()
 
     # Create figure
     fig, ax = plt.subplots(figsize=(12, 8))  # Adjusted figure size for horizontal orientation
@@ -449,7 +468,7 @@ def visualise_time_spent_by_topic_and_subtopic(input_data):
     labels = []
     bar_containers = []
     current_y = 0
-
+    
     # Assign each topic a group
     for topic in topics:
         sub_df = df_sorted[df_sorted["Topic"] == topic]
@@ -461,16 +480,30 @@ def visualise_time_spent_by_topic_and_subtopic(input_data):
         bars = ax.barh(y_vals, sub_df["Time Spent"], label=topic, alpha=0.8, edgecolor="black")
         bar_containers.append((topic, bars))
 
-        # Add custom labels with proper positioning and make them bold
+        # Add custom labels with dynamic positioning and make them bold
         for i, (bar, y_val) in enumerate(zip(bars, y_vals)):
             value = sub_df["Time Spent"].iloc[i]
+            width = bar.get_width()
+            # x_max = ax.get_xlim()[1]  # Get the current x-axis limit
+
+            # Dynamic positioning logic
+            if width > 0.8 * x_max:  # If bar is longer than x% of the chart width
+                # Place text inside the bar near the end
+                x_pos = width - (0.07 * x_max)  # x% padding from end
+                color = 'black'  # Use white text for inside dark bars
+            else:
+                # Place text outside the bar
+                x_pos = width + (0.03 * x_max)  # x% padding from end of bar
+                color = 'black'
+
             ax.text(
-                bar.get_width() + 1,  # Position label with some padding after the bar
+                x_pos,  # Position label with some padding after the bar
                 y_val,  # Y position aligned with the bar
                 f"{value:.0f}",  # Format as integer
                 va='center',  # Vertical alignment center
                 fontweight='bold',  # Make text bold
-                fontsize=9
+                fontsize=9,
+                color=color
             )
             
         current_y += len(sub_df) + 1  # Add spacing between groups
@@ -510,8 +543,8 @@ def visualise_time_spent_by_complexity_and_type(data):
 
     # Convert to DataFrame
     df = pd.DataFrame.from_dict(structured_data, orient="index")
-
-    df = df.fillna(0)
+    df = df.replace([None, 'None', 'NaN', 'nan'], np.nan)
+    df = df.infer_objects(copy=False)
 
     # Reorder columns based on expertise mapping order
     ordered_columns = list(EXPERTISE_MAPPING.values())

@@ -4,4 +4,6 @@ venv
 .venv
 .DS_STORE
 app/analysis.ipynb
+app/temp.py
+app/tmp*
 tmp/
