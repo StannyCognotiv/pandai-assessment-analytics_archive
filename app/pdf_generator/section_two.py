@@ -23,7 +23,12 @@ def visualise_user_percentile_distribution_topic(topic_performance_data, overall
                 values["third_q"] * 100,
                 values["max"] * 100
             ])
-            user_performance[topic] = overall_user_data[user_key][topic]["value"] * 100
+            # user_performance[topic] = overall_user_data[user_key][topic]["value"] * 100
+            try:
+                value = float(overall_user_data[user_key][topic]["value"])
+                user_performance[topic] = overall_user_data[user_key][topic]["value"]  * 100
+            except (ValueError, TypeError):
+                user_performance[topic] = 0
     else:
         for topic, values in topic_performance_data.items():
             structured_data.append([
@@ -34,7 +39,12 @@ def visualise_user_percentile_distribution_topic(topic_performance_data, overall
                 values["third_q"],
                 values["max"]
             ])
-            user_performance[topic] = overall_user_data[user_key][topic]["value"]
+            # user_performance[topic] = overall_user_data[user_key][topic]["value"]
+            try:
+                value = float(overall_user_data[user_key][topic]["value"])
+                user_performance[topic] = overall_user_data[user_key][topic]["value"]
+            except (ValueError, TypeError):
+                user_performance[topic] = 0
 
     df = pd.DataFrame(structured_data, columns=["Topic", "Min", "Q1", "Median", "Q3", "Max"])
     df = df.sort_values("Topic", ascending = False)
@@ -97,7 +107,12 @@ def visualise_user_percentile_distribution_subtopic(subtopic_performance_data, o
                     values["third_q"] * 100,
                     values["max"] * 100
                 ])
-                user_performance[topic_subtopic_key] = overall_user_data[user_key][topic][subtopic]["value"] * 100
+                # user_performance[topic_subtopic_key] = overall_user_data[user_key][topic][subtopic]["value"] * 100
+                try:
+                    value = float(overall_user_data[user_key][topic][subtopic]["value"])
+                    user_performance[topic_subtopic_key] = overall_user_data[user_key][topic][subtopic]["value"] * 100
+                except (ValueError, TypeError):
+                    user_performance[topic_subtopic_key] = 0
     else:
         for topic, subtopics in subtopic_performance_data.items():
             for subtopic, values in subtopics.items():
@@ -110,7 +125,12 @@ def visualise_user_percentile_distribution_subtopic(subtopic_performance_data, o
                     values["third_q"],
                     values["max"]
                 ])
-                user_performance[topic_subtopic_key] = overall_user_data[user_key][topic][subtopic]["value"]
+                # user_performance[topic_subtopic_key] = overall_user_data[user_key][topic][subtopic]["value"]
+                try:
+                    value = float(overall_user_data[user_key][topic][subtopic]["value"])
+                    user_performance[topic_subtopic_key] = overall_user_data[user_key][topic][subtopic]["value"]
+                except (ValueError, TypeError):
+                    user_performance[topic_subtopic_key] = 0
 
     df = pd.DataFrame(structured_data, columns=["Topic/Subtopic", "Min", "Q1", "Median", "Q3", "Max"])
     df = df.sort_values("Topic/Subtopic", ascending = False)

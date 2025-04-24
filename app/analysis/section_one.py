@@ -316,7 +316,7 @@ def categorize_performance_by_topic_subtopic(data_dict: Dict) -> Dict:
         Example: {'percent_correct': {'band_one': [('topic1', 'subtopic1')], 'band_two': [('topic2', 'subtopic2')]}}
     """
     bands = {
-        "band_one": [0.8, 1.0],  # Very Strong - [80, 100)
+        "band_one": [0.8, 1.01],  # Very Strong - [80, 100)
         "band_two": [0.6, 0.8],  # Strong - [60, 80)
         "band_three": [0.4, 0.6],  # Average - [40, 60)
         "band_four": [0.2, 0.4],  # Weak - [20, 40)

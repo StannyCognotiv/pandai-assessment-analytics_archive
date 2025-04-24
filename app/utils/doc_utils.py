@@ -9,7 +9,7 @@ from docx.shared import Mm
 from dotenv import load_dotenv
 from app_types.misc import GenerateReportsRequestDict
 from db.models import Report
-# from db.db_conn import session
+from db.db_conn import session
 
 load_dotenv()
 
