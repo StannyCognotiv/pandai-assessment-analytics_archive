@@ -68,35 +68,62 @@ def read_json_convert_to_df(data: Dict) -> pd.DataFrame:
         - obtained_score: The score obtained by the student for the question.
     """
 
-    rows = []
-    test_id = data.get("test_id")
-    number_of_questions = data.get("number_of_questions")
-    max_score = data.get("maximum_score")
+    test_ids = []
+    num_questions_list = []
+    max_scores_list = []
+    user_ids = []
+    total_times_list = []
+    question_ids = []
+    question_types = []
+    time_takens = []
+    difficulties = []
+    complexities = []
+    topics = []
+    sub_topics = []
+    total_scores_list = []
+    obtained_scores_list = []
+
+    test_id_val = data.get("test_id")
+    number_of_questions_val = data.get("number_of_questions")
+    max_score_val = data.get("maximum_score")
 
     for student_result in data.get("students_result", []):
-        user_id = student_result.get("user_id")
-        total_time = student_result.get("total_time")
+        user_id_val = student_result.get("user_id")
+        total_time_val = student_result.get("total_time")
 
         for question_result in student_result.get("questions_result", []):
-            row = {
-                "test_id": test_id,
-                "number_of_questions": int(number_of_questions),
-                "max_score": int(max_score),
-                "user_id": user_id,
-                "total_time": float(total_time),
-                "question_id": question_result.get("question_id"),
-                "question_type": question_result.get("question_type"),
-                "time_taken": float(question_result.get("time_taken")),
-                "difficulty": question_result.get("difficulty"),
-                "complexity": question_result.get("complexity"),
-                "topic": str(question_result.get("topic")),
-                "sub_topic": str(question_result.get("sub_topic")),
-                "total_score": int(question_result.get("total_score")),
-                "obtained_score": float(question_result.get("obtained_score")),
-            }
-            rows.append(row)
+            test_ids.append(test_id_val)
+            num_questions_list.append(int(number_of_questions_val))
+            max_scores_list.append(int(max_score_val))
+            user_ids.append(user_id_val)
+            total_times_list.append(float(total_time_val))
+            question_ids.append(question_result.get("question_id"))
+            question_types.append(question_result.get("question_type"))
+            time_takens.append(float(question_result.get("time_taken")))
+            difficulties.append(question_result.get("difficulty"))
+            complexities.append(question_result.get("complexity"))
+            topics.append(str(question_result.get("topic")))
+            sub_topics.append(str(question_result.get("sub_topic")))
+            total_scores_list.append(int(question_result.get("total_score")))
+            obtained_scores_list.append(float(question_result.get("obtained_score")))
 
-    df = pd.DataFrame(rows)
+    df_dict = {
+        "test_id": test_ids,
+        "number_of_questions": num_questions_list,
+        "max_score": max_scores_list,
+        "user_id": user_ids,
+        "total_time": total_times_list,
+        "question_id": question_ids,
+        "question_type": question_types,
+        "time_taken": time_takens,
+        "difficulty": difficulties,
+        "complexity": complexities,
+        "topic": topics,
+        "sub_topic": sub_topics,
+        "total_score": total_scores_list,
+        "obtained_score": obtained_scores_list,
+    }
+    df = pd.DataFrame(df_dict)
 
     return df
 

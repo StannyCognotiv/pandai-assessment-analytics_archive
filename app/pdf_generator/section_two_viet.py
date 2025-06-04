@@ -9,55 +9,74 @@ def visualise_user_percentile_distribution_topic(topic_performance_data, overall
     using a box-and-whisker plot. The user's actual performance is highlighted with a red dot.
     """
     
-    structured_data = []
-    user_performance = {}
+    if not topic_performance_data or not isinstance(topic_performance_data, dict):
+        fig, ax = plt.subplots(figsize=(10, 4))
+        ax.text(0.5, 0.5, "Không có dữ liệu cho hiệu suất chủ đề.", # Vietnamese
+                horizontalalignment='center', verticalalignment='center', fontsize=12, color='gray')
+        ax.set_xticks([]); ax.set_yticks([])
+        ax.set_title(chart_title, fontsize=16)
+        plt.tight_layout()
+        plt.close(fig)
+        return fig
 
-    # Extract relevant data
-    if performance_chart:
-        for topic, values in topic_performance_data.items():
-            structured_data.append([
-                topic,
-                values["min"] * 100,
-                values["first_q"] * 100,
-                values["median"] * 100,
-                values["third_q"] * 100,
-                values["max"] * 100
-            ])
-            # user_performance[topic] = overall_user_data[user_key][topic]["value"] * 100
-            try:
-                value = float(overall_user_data[user_key][topic]["value"])
-                user_performance[topic] = overall_user_data[user_key][topic]["value"]  * 100
-            except (ValueError, TypeError):
-                user_performance[topic] = 0
-    else:
-        for topic, values in topic_performance_data.items():
-            structured_data.append([
-                topic,
-                values["min"],
-                values["first_q"],
-                values["median"],
-                values["third_q"],
-                values["max"]
-            ])
-            # user_performance[topic] = overall_user_data[user_key][topic]["value"]
-            try:
-                value = float(overall_user_data[user_key][topic]["value"])
-                user_performance[topic] = overall_user_data[user_key][topic]["value"]
-            except (ValueError, TypeError):
-                user_performance[topic] = 0
+    data_for_df = []
+    multiplier = 100 if performance_chart else 1
 
-    df = pd.DataFrame(structured_data, columns=["Topic", "Min", "Q1", "Median", "Q3", "Max"])
-    df = df.sort_values("Topic", ascending = False)
+    for topic, values in topic_performance_data.items():
+        if not isinstance(values, dict): continue # Skip if topic data is not a dict
 
-    # Prepare data for box plot
-    boxplot_data = []
-    labels = []
-    user_values = []  # Store user percentile for overlaying
+        user_val = np.nan # Default to NaN
+        try:
+            # Attempt to get user's specific performance for this topic
+            if overall_user_data and user_key in overall_user_data and \
+               isinstance(overall_user_data[user_key], dict) and \
+               topic in overall_user_data[user_key] and \
+               isinstance(overall_user_data[user_key][topic], dict) and \
+               "value" in overall_user_data[user_key][topic]:
+                
+                raw_user_val = overall_user_data[user_key][topic]["value"]
+                user_val = float(raw_user_val) * multiplier
+        except (ValueError, TypeError, KeyError):
+            pass # user_val remains np.nan
 
-    for _, row in df.iterrows():
-        boxplot_data.append([row["Min"], row["Q1"], row["Median"], row["Q3"], row["Max"]])
-        user_values.append(user_performance[row["Topic"]])
-        labels.append(row["Topic"])
+        data_for_df.append({
+            "Topic": topic,
+            "Min": values.get("min", np.nan) * multiplier,
+            "Q1": values.get("first_q", np.nan) * multiplier,
+            "Median": values.get("median", np.nan) * multiplier,
+            "Q3": values.get("third_q", np.nan) * multiplier,
+            "Max": values.get("max", np.nan) * multiplier,
+            "UserValue": user_val
+        })
+
+    if not data_for_df:
+        fig, ax = plt.subplots(figsize=(10, 4))
+        ax.text(0.5, 0.5, "Không có dữ liệu chủ đề hợp lệ để hiển thị.", # Vietnamese
+                horizontalalignment='center', verticalalignment='center', fontsize=12, color='gray')
+        ax.set_xticks([]); ax.set_yticks([])
+        ax.set_title(chart_title, fontsize=16)
+        plt.tight_layout()
+        plt.close(fig)
+        return fig
+        
+    df = pd.DataFrame(data_for_df)
+    df = df.sort_values("Topic", ascending=False)
+
+    df_plot = df.dropna(subset=["Min", "Q1", "Median", "Q3", "Max"], how='all')
+    
+    if df_plot.empty:
+        fig, ax = plt.subplots(figsize=(10, 4))
+        ax.text(0.5, 0.5, "Không có dữ liệu phân phối hợp lệ để vẽ biểu đồ.", # Vietnamese
+                horizontalalignment='center', verticalalignment='center', fontsize=12, color='gray')
+        ax.set_xticks([]); ax.set_yticks([])
+        ax.set_title(chart_title, fontsize=16)
+        plt.tight_layout()
+        plt.close(fig)
+        return fig
+
+    boxplot_data = df_plot[["Min", "Q1", "Median", "Q3", "Max"]].values.tolist()
+    labels = df_plot["Topic"].tolist()
+    user_values = df_plot["UserValue"].tolist()
 
     # Create box plot
     fig, ax = plt.subplots(figsize=(10, 4))
@@ -83,67 +102,88 @@ def visualise_user_percentile_distribution_topic(topic_performance_data, overall
     plt.grid(axis="x", linestyle="--", alpha=0.5)
 
     plt.tight_layout()
-
-    return plt.gcf()
+    plt.close(fig)
+    return fig
 
 def visualise_user_percentile_distribution_subtopic(subtopic_performance_data, overall_user_data, user_key, chart_title, x_label, performance_chart):
     """
     Visualizes a specific user's percentile distribution across topics and subtopics
     using a box-and-whisker plot. The user's actual performance is highlighted with a red dot.
     """
-    structured_data = []
-    user_performance = {}
+    if not subtopic_performance_data or not isinstance(subtopic_performance_data, dict):
+        fig, ax = plt.subplots(figsize=(10, 6))
+        ax.text(0.5, 0.5, "Không có dữ liệu cho hiệu suất tiểu nội dung.", # Vietnamese
+                horizontalalignment='center', verticalalignment='center', fontsize=12, color='gray')
+        ax.set_xticks([]); ax.set_yticks([])
+        ax.set_title(chart_title, fontsize=16)
+        plt.tight_layout()
+        plt.close(fig)
+        return fig
 
-    # Extract relevant data
-    if performance_chart:
-        for topic, subtopics in subtopic_performance_data.items():
-            for subtopic, values in subtopics.items():
-                topic_subtopic_key = f"[{topic}]\n{subtopic}"
-                structured_data.append([
-                    topic_subtopic_key,
-                    values["min"] * 100,
-                    values["first_q"] * 100,
-                    values["median"] * 100,
-                    values["third_q"] * 100,
-                    values["max"] * 100
-                ])
-                # user_performance[topic_subtopic_key] = overall_user_data[user_key][topic][subtopic]["value"] * 100
-                try:
-                    value = float(overall_user_data[user_key][topic][subtopic]["value"])
-                    user_performance[topic_subtopic_key] = overall_user_data[user_key][topic][subtopic]["value"] * 100
-                except (ValueError, TypeError):
-                    user_performance[topic_subtopic_key] = 0
-    else:
-        for topic, subtopics in subtopic_performance_data.items():
-            for subtopic, values in subtopics.items():
-                topic_subtopic_key = f"[{topic}]\n{subtopic}"
-                structured_data.append([
-                    topic_subtopic_key,
-                    values["min"],
-                    values["first_q"],
-                    values["median"],
-                    values["third_q"],
-                    values["max"]
-                ])
-                # user_performance[topic_subtopic_key] = overall_user_data[user_key][topic][subtopic]["value"]
-                try:
-                    value = float(overall_user_data[user_key][topic][subtopic]["value"])
-                    user_performance[topic_subtopic_key] = overall_user_data[user_key][topic][subtopic]["value"]
-                except (ValueError, TypeError):
-                    user_performance[topic_subtopic_key] = 0
+    data_for_df = []
+    multiplier = 100 if performance_chart else 1
 
-    df = pd.DataFrame(structured_data, columns=["Topic/Subtopic", "Min", "Q1", "Median", "Q3", "Max"])
-    df = df.sort_values("Topic/Subtopic", ascending = False)
+    for topic, subtopics_dist_data in subtopic_performance_data.items():
+        if not isinstance(subtopics_dist_data, dict): continue
 
-    # Prepare data for box plot
-    boxplot_data = []
-    labels = []
-    user_values = []  # Store user percentile for overlaying
+        for subtopic, values in subtopics_dist_data.items():
+            if not isinstance(values, dict): continue
 
-    for _, row in df.iterrows():
-        boxplot_data.append([row["Min"], row["Q1"], row["Median"], row["Q3"], row["Max"]])
-        user_values.append(user_performance[row["Topic/Subtopic"]])
-        labels.append(row["Topic/Subtopic"])
+            user_val = np.nan
+            try:
+                if overall_user_data and user_key in overall_user_data and \
+                   isinstance(overall_user_data[user_key], dict) and \
+                   topic in overall_user_data[user_key] and \
+                   isinstance(overall_user_data[user_key][topic], dict) and \
+                   subtopic in overall_user_data[user_key][topic] and \
+                   isinstance(overall_user_data[user_key][topic][subtopic], dict) and \
+                   "value" in overall_user_data[user_key][topic][subtopic]:
+                    
+                    raw_user_val = overall_user_data[user_key][topic][subtopic]["value"]
+                    user_val = float(raw_user_val) * multiplier
+            except (ValueError, TypeError, KeyError):
+                pass
+            
+            topic_subtopic_key = f"[{topic}]\n{subtopic}"
+
+            data_for_df.append({
+                "Topic/Subtopic": topic_subtopic_key,
+                "Min": values.get("min", np.nan) * multiplier,
+                "Q1": values.get("first_q", np.nan) * multiplier,
+                "Median": values.get("median", np.nan) * multiplier,
+                "Q3": values.get("third_q", np.nan) * multiplier,
+                "Max": values.get("max", np.nan) * multiplier,
+                "UserValue": user_val
+            })
+            
+    if not data_for_df:
+        fig, ax = plt.subplots(figsize=(10, 6))
+        ax.text(0.5, 0.5, "Không có dữ liệu tiểu nội dung hợp lệ để hiển thị.", # Vietnamese
+                horizontalalignment='center', verticalalignment='center', fontsize=12, color='gray')
+        ax.set_xticks([]); ax.set_yticks([])
+        ax.set_title(chart_title, fontsize=16)
+        plt.tight_layout()
+        plt.close(fig)
+        return fig
+
+    df = pd.DataFrame(data_for_df)
+    df = df.sort_values("Topic/Subtopic", ascending=False)
+
+    df_plot = df.dropna(subset=["Min", "Q1", "Median", "Q3", "Max"], how='all')
+
+    if df_plot.empty:
+        fig, ax = plt.subplots(figsize=(10, 6))
+        ax.text(0.5, 0.5, "Không có dữ liệu phân phối hợp lệ để vẽ biểu đồ cho tiểu nội dung.", # Vietnamese
+                horizontalalignment='center', verticalalignment='center', fontsize=12, color='gray')
+        ax.set_xticks([]); ax.set_yticks([])
+        ax.set_title(chart_title, fontsize=16)
+        plt.tight_layout()
+        plt.close(fig)
+        return fig
+
+    boxplot_data = df_plot[["Min", "Q1", "Median", "Q3", "Max"]].values.tolist()
+    labels = df_plot["Topic/Subtopic"].tolist()
+    user_values = df_plot["UserValue"].tolist()
 
     # Create box plot
     fig, ax = plt.subplots(figsize=(10, 6))
@@ -169,7 +209,8 @@ def visualise_user_percentile_distribution_subtopic(subtopic_performance_data, o
     plt.grid(axis="x", linestyle="--", alpha=0.5)
 
     plt.tight_layout()
-    return plt.gcf()
+    plt.close(fig)
+    return fig
 
 def visualize_user_performance_normal_curve(test_data, all_users_data, user_id, title, x_label, performance_chart):
     """
@@ -182,18 +223,43 @@ def visualize_user_performance_normal_curve(test_data, all_users_data, user_id, 
     - title: Title of the plot (default: "User Performance on Normal Distribution").
     """
 
-    # Extract normal distribution parameters
-    mean = test_data["mean"]
-    std_dev = test_data["std_dev"]
+    # --- Input Validation and Data Extraction ---
+    fig_error, ax_error = plt.subplots(figsize=(10, 5))
 
-    # Extract user performance
-    user_score = all_users_data[str(user_id)]["value"]
-    user_percentile = all_users_data[str(user_id)]["percentile"]
+    def show_error_plot(message):
+        ax_error.text(0.5, 0.5, message, horizontalalignment='center', verticalalignment='center', fontsize=12, color='gray')
+        ax_error.set_xticks([]); ax_error.set_yticks([])
+        ax_error.set_title(title, fontsize=16)
+        plt.tight_layout()
+        plt.close(fig_error)
+        return fig_error
+
+    if not isinstance(test_data, dict) or not all(k in test_data for k in ["mean", "std_dev"]):
+        return show_error_plot("Dữ liệu phân phối thử nghiệm không hợp lệ hoặc bị thiếu (mean/std_dev).") # Vietnamese
+    
+    user_id_str = str(user_id)
+    if not isinstance(all_users_data, dict) or \
+       user_id_str not in all_users_data or \
+       not isinstance(all_users_data[user_id_str], dict) or \
+       not all(k in all_users_data[user_id_str] for k in ["value", "percentile"]):
+        return show_error_plot(f"Không tìm thấy hoặc không đầy đủ dữ liệu người dùng cho ID '{user_id_str}'.") # Vietnamese
+
+    try:
+        mean = float(test_data["mean"])
+        std_dev = float(test_data["std_dev"])
+        user_score = float(all_users_data[user_id_str]["value"])
+        user_percentile = float(all_users_data[user_id_str]["percentile"])
+    except (ValueError, TypeError):
+        return show_error_plot("Kiểu dữ liệu không hợp lệ cho mean, std_dev, điểm người dùng hoặc percentile.") # Vietnamese
 
     if performance_chart:
         mean *= 100
         std_dev *= 100
         user_score *= 100
+        # user_percentile is already a percentage
+
+    # Note: User removed the std_dev < 1e-6 check in the English version, so omitting here too.
+    # If std_dev is very small or zero, linspace and norm.pdf will handle it (often resulting in a spike).
 
     # Generate x values from the distribution range
     x = np.linspace(mean - 4*std_dev, mean + 4*std_dev, 1000)
@@ -218,7 +284,8 @@ def visualize_user_performance_normal_curve(test_data, all_users_data, user_id, 
     # Add legend
     ax.legend()
     
-    return plt.gcf()
+    plt.close(fig)
+    return fig
 
 def get_section2_figures(data, user_id):
   figures = {

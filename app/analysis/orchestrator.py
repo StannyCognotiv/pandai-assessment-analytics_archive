@@ -1,6 +1,7 @@
 from datetime import datetime
 import os
 import sys
+import shutil
 from analysis.section_one import generate_section_one
 from analysis.section_two import generate_section_two
 from analysis.section_three import generate_section_three
@@ -50,7 +51,7 @@ class AnalysisOrchestrator:
     
     def cleanup_tmp_dir(self):
         if os.path.exists(self.tmp_dir_name):
-            os.system(f"rm -rf {self.tmp_dir_name}")
+            shutil.rmtree(self.tmp_dir_name)
 
     def orchestrate_analysis(self):
         try:
