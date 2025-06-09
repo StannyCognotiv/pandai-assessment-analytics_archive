@@ -205,3 +205,10 @@ section_two:
   dist_of_time_spent_title:
     en: "Distribution of Time Spent"
     vi: "Phân phối thời gian sử dụng"
+
+  notice_title:
+    en: "\nImportant: " 
+    vi: "\nQuan trọng: "
+  notice_info:
+    en: "Since your test cluster included fewer than 30 students, this analysis is based on a smaller group than statistically recommended. While this gives you a useful picture of how you're doing, the specific percentile numbers are less precise than they would be with a larger group.\nFocus on the overall patterns - whether you're performing above, at, or below the group average - rather than the exact percentile numbers.\n"
+    vi: "Vì nhóm thi của bạn có ít hơn 30 học sinh, phân tích này dựa trên một nhóm nhỏ hơn so với khuyến nghị thống kê. Mặc dù điều này cho bạn cái nhìn tổng quan hữu ích về kết quả của mình, các con số phần trăm cụ thể sẽ kém chính xác hơn so với khi có nhóm lớn hơn.\nHãy tập trung vào các xu hướng tổng thể - bạn đang thể hiện ở mức trên, ngang bằng, hay dưới mức trung bình của nhóm - thay vì chú ý đến các con số phần trăm chính xác.\n"

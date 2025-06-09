@@ -245,6 +245,8 @@ def visualize_user_performance_normal_curve(test_data, all_users_data, user_id, 
     if std_dev_adj <= 0:
         std_dev_adj = 1e-6 # A very small positive number
 
+    # Close the error figure since we don't need it for successful execution
+    plt.close(fig_error)
 
     x = np.linspace(mean_adj - 4*std_dev_adj, mean_adj + 4*std_dev_adj, 1000)
     y = stats.norm.pdf(x, mean_adj, std_dev_adj)
@@ -273,10 +275,18 @@ def visualize_user_performance_normal_curve(test_data, all_users_data, user_id, 
         # ax.set_ylim(bottom=0) 
     # For time spent, auto-scaling of x-axis is generally fine unless specific limits are needed.
 
-    plt.close(fig)
     return fig
 
 def get_section2_figures(data, user_id, language_code: str, translations: dict):
+  # Determine notice text based on student count
+  student_count = data.get("student_count", 30)  # Default to 30 if not present
+  if student_count < 30:
+    notice_text = get_string("section_two.notice_title", language_code, translations)
+    notice_info_text = get_string("section_two.notice_info", language_code, translations)
+  else:
+    notice_text = ""
+    notice_info_text = ""
+
   figures = {
     "percentile_percent_correct_overall": visualize_user_performance_normal_curve(
         data["percent_correct"]["by_test"]["overall"],
@@ -319,7 +329,12 @@ def get_section2_figures(data, user_id, language_code: str, translations: dict):
         user_id,
         False, # performance_chart
         language_code=language_code, translations=translations
-    ),
+    )
   }
 
-  return figures
+  section_two_text = {
+    "notice": notice_text,
+    "notice_info": notice_info_text
+  }
+
+  return figures, section_two_text

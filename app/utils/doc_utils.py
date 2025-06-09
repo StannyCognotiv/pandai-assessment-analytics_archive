@@ -75,7 +75,7 @@ def load_json(filepath: str) -> Dict[str, Any]:
     return data
 
 
-def generate_single_report(common_images_dir: str, users_images_dir: str, learner_id: str, datetime_generated: datetime, learner_score: int, max_score: int, test_id: str, combined_dict: Dict, template_path: str, output_dir: str):
+def generate_single_report(common_images_dir: str, users_images_dir: str, learner_id: str, datetime_generated: datetime, learner_score: int, max_score: int, test_id: str, combined_dict: Dict, template_path: str, output_dir: str, section_two_text: Dict = None):
     image_size = 150
     doc = DocxTemplate(template_path)
     docx_report_path = f"{output_dir}/{learner_id}_report.docx"
@@ -124,6 +124,8 @@ def generate_single_report(common_images_dir: str, users_images_dir: str, learne
             "percentile_time_spent_overall": "",
             "percentile_time_spent_by_topic": "",
             "percentile_time_spent_by_subtopic": "",
+            "notice": "",
+            "notice_info": "",
         },
         "section_three": {
             "weakest_topics": "",
@@ -166,6 +168,11 @@ def generate_single_report(common_images_dir: str, users_images_dir: str, learne
     context["section_two"]["percentile_time_spent_overall"] = InlineImage(doc, f"{users_images_dir}/percentile_time_spent_overall.png", width=Mm(image_size))
     context["section_two"]["percentile_time_spent_by_topic"] = InlineImage(doc, f"{users_images_dir}/percentile_time_spent_topic.png", width=Mm(image_size))
     context["section_two"]["percentile_time_spent_by_subtopic"] = InlineImage(doc, f"{users_images_dir}/percentile_time_spent_by_subtopic.png", width=Mm(image_size))
+    
+    # Populate notice text if provided
+    if section_two_text:
+        context["section_two"]["notice"] = section_two_text.get("notice", "")
+        context["section_two"]["notice_info"] = section_two_text.get("notice_info", "")
 
     # Section Three
     context["section_three"]["weakest_topics"] = combined_dict['section_three']['weakest_subtopics_string']

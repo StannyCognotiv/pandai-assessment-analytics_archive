@@ -261,6 +261,9 @@ def visualize_user_performance_normal_curve(test_data, all_users_data, user_id, 
     # Note: User removed the std_dev < 1e-6 check in the English version, so omitting here too.
     # If std_dev is very small or zero, linspace and norm.pdf will handle it (often resulting in a spike).
 
+    # Close the error figure since we don't need it for successful execution
+    plt.close(fig_error)
+
     # Generate x values from the distribution range
     x = np.linspace(mean - 4*std_dev, mean + 4*std_dev, 1000)
     y = stats.norm.pdf(x, mean, std_dev)
@@ -288,6 +291,15 @@ def visualize_user_performance_normal_curve(test_data, all_users_data, user_id, 
     return fig
 
 def get_section2_figures(data, user_id):
+  # Determine notice text based on student count
+  student_count = data.get("student_count", 30)  # Default to 30 if not present
+  if student_count < 30:
+    notice_text = "\nQuan trọng: "
+    notice_info_text = "Vì nhóm thi của bạn có ít hơn 30 học sinh, phân tích này dựa trên một nhóm nhỏ hơn so với khuyến nghị thống kê. Mặc dù điều này cho bạn cái nhìn tổng quan hữu ích về kết quả của mình, các con số phần trăm cụ thể sẽ kém chính xác hơn so với khi có nhóm lớn hơn.\nHãy tập trung vào các xu hướng tổng thể - bạn đang thể hiện ở mức trên, ngang bằng, hay dưới mức trung bình của nhóm - thay vì chú ý đến các con số phần trăm chính xác.\n"
+  else:
+    notice_text = ""
+    notice_info_text = ""
+
   figures = {
     "percentile_percent_correct_overall": visualize_user_performance_normal_curve(
         data["percent_correct"]["by_test"]["overall"],
@@ -336,7 +348,12 @@ def get_section2_figures(data, user_id):
         "So sánh thời gian theo tiểu nội dung",
         "Thời gian sử dụng (phút)",
         False
-    ),
-}
+    )
+  }
 
-  return figures
+  section_two_text = {
+    "notice": notice_text,
+    "notice_info": notice_info_text
+  }
+
+  return figures, section_two_text

@@ -267,6 +267,9 @@ def visualize_user_performance_normal_curve(test_data, all_users_data, user_id, 
     x = np.linspace(mean - 4*std_dev, mean + 4*std_dev, 1000)
     y = stats.norm.pdf(x, mean, std_dev)
 
+    # Close the unused error figure since we're proceeding with successful execution
+    plt.close(fig_error)
+
     # Create the plot
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.plot(x, y, color="blue", label="Normal Distribution Curve")
@@ -289,6 +292,15 @@ def visualize_user_performance_normal_curve(test_data, all_users_data, user_id, 
     return fig
 
 def get_section2_figures(data, user_id):
+  # Determine notice text based on student count
+  student_count = data.get("student_count", 30)  # Default to 30 if not present
+  if student_count < 30:
+    notice_text = "\nImportant: " 
+    notice_info_text = "Since your test cluster included fewer than 30 students, this analysis is based on a smaller group than statistically recommended. While this gives you a useful picture of how you're doing, the specific percentile numbers are less precise than they would be with a larger group.\nFocus on the overall patterns - whether you're performing above, at, or below the group average - rather than the exact percentile numbers.\n" 
+  else:
+    notice_text = ""
+    notice_info_text = ""
+
   figures = {
     "percentile_percent_correct_overall": visualize_user_performance_normal_curve(
         data["percent_correct"]["by_test"]["overall"],
@@ -337,7 +349,12 @@ def get_section2_figures(data, user_id):
         "Comparison of Time Spent by Subtopic",
         "Time Spent (Mins)",
         False
-    ),
-}
+    )
+  }
 
-  return figures
+  section_two_text = {
+    "notice": notice_text,
+    "notice_info": notice_info_text
+  }
+
+  return figures, section_two_text

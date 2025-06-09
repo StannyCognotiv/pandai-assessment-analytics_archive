@@ -2,7 +2,7 @@
 
 ## 1. Introduction
 
-This document outlines the plan to integrate the new unified PDF generator modules ([`section_one_unified.py`](pandai-assessment-analytics/app/pdf_generator/section_one_unified.py) and [`section_two_unified.py`](pandai-assessment-analytics/app/pdf_generator/section_two_unified.py)) into the `pandai-assessment-analytics` codebase. These modules leverage a YAML-based i18n system ([`translations.yaml`](pandai-assessment-analytics/app/i18n/translations.yaml) and [`i18n_utils.py`](pandai-assessment-analytics/app/utils/i18n_utils.py)). The goal is to achieve this integration with minimal changes to the rest of the application.
+This document outlines the plan to integrate the new unified PDF generator modules ([`section_one_unified.py`](pandai-assessment-analytics/app/pdf_generator/section_one_unified.py) and [`section_two_unified.py`](pandai-assessment-analytics/app/pdf_generator/section_two_unified.py)) into the `pandai-assessment-analytics` codebase. These modules leverage a YAML-based i18n system ([`translations.yaml`](pandai-assessment-analytics/app/pdf_generator/translations.yaml) and [`i18n_utils.py`](pandai-assessment-analytics/app/utils/i18n_utils.py)). The goal is to achieve this integration with minimal changes to the rest of the application.
 
 ## 2. Identifying Call Sites
 
@@ -35,7 +35,7 @@ The core of the strategy is to consolidate the logic from `orchestrator.py` and 
 
 ### 3.2. Loading Translations
 
-*   The `load_translations()` function from `pandai-assessment-analytics/app/utils/i18n_utils.py` needs to be called to load the translations from `pandai-assessment-analytics/app/i18n/translations.yaml`.
+*   The `load_translations()` function from `pandai-assessment-analytics/app/utils/i18n_utils.py` needs to be called to load the translations from `pandai-assessment-analytics/app/pdf_generator/translations.yaml`.
 *   **Recommendation:** Load translations once when the application starts or, if more dynamic loading is preferred, once per report generation request *before* the main processing begins.
     *   A simple approach is to load it within the `__init__` method of the unified orchestrator class, after it receives the `language_code`.
     *   Alternatively, it can be loaded in `pandai-assessment-analytics/app/main.py` and the resulting `translations_data` dictionary can be passed down.
@@ -62,7 +62,7 @@ The core of the strategy is to consolidate the logic from `orchestrator.py` and 
         from app.pdf_generator.section_two_unified import get_section2_figures
         from app.utils.i18n_utils import load_translations # If loading here
         # Define TRANSLATIONS_FILE_PATH
-        TRANSLATIONS_FILE_PATH = "app/i18n/translations.yaml"
+        TRANSLATIONS_FILE_PATH = "app/pdf_generator/translations.yaml"
         ```
 
 3.  **Update Function Calls:**

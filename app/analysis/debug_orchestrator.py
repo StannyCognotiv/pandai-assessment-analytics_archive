@@ -179,7 +179,7 @@ class AnalysisOrchestratorDebug:
                 
                 loaded_combined_dict = load_json(f"{self.tmp_dir_name}/learners/{user_id}/combined_dict.json")
 
-                section_two_figures = get_section2_figures(section_two_dict, res["user_id"]) 
+                section_two_figures, section_two_text = get_section2_figures(section_two_dict, res["user_id"]) 
                 convert_figs_to_png(section_two_figures, f"{self.tmp_dir_name}/learners/{user_id}")
 
                 # generate_single_report saves to a path like f"{self.tmp_dir_name}/report_output/{user_id}_{test_id}_{datetime_generated.strftime('%Y%m%d%H%M%S')}.pdf"
@@ -193,7 +193,8 @@ class AnalysisOrchestratorDebug:
                     test_id,
                     loaded_combined_dict, # Use the loaded dictionary
                     os.path.join(APP_DIR, "static/report_template_vietnamese.docx"),
-                    f"{self.tmp_dir_name}/report_output" # Output directory for the generated PDF
+                    f"{self.tmp_dir_name}/report_output", # Output directory for the generated PDF
+                    section_two_text
                 )
 
                 if user_report_path_in_tmp and os.path.exists(user_report_path_in_tmp):

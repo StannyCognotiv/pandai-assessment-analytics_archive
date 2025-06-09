@@ -832,9 +832,13 @@ def generate_section_two(batch_df: pd.DataFrame) -> Dict:
     Returns:
         A dictionary containing the 'section_two' data.
     """
+    # Count unique students for notice logic
+    num_students = batch_df['user_id'].nunique()
+    
     section_two_dict = {
         "percent_correct": {}, 
-        "time_spent": {}
+        "time_spent": {},
+        "student_count": num_students
         }
     
     section_two_dict["percent_correct"]["by_test"] = {}
