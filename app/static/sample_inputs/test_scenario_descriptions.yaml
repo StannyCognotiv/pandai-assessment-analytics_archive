@@ -1,0 +1,62 @@
+scenarios:
+  - filename: test_case_scenario_1.json
+    description: "Basic scenario with 1 student answering all 10 original questions correctly."
+    students: 1
+    questions: 10 (original set)
+    performance_summary: "All questions correct."
+
+  - filename: test_case_scenario_2.json
+    description: "Basic scenario with 2 students and 10 original questions, showing mixed performance."
+    students: 2
+    questions: 10 (original set)
+    performance_summary: "Student 1: Approx. 50% correct. Student 2: All questions incorrect."
+
+  - filename: test_case_scenario_3.json
+    description: "Basic scenario with 1 student and 10 original questions, demonstrating mixed scores and varied time taken per question."
+    students: 1
+    questions: 10 (original set)
+    performance_summary: "Mixed scores (some correct, some incorrect, some partial if applicable) with varied time."
+
+  - filename: test_case_scenario_4_high_load.json
+    description: "High load stress test with 500 students and 100 questions, featuring a majority of poor performers."
+    students: 500
+    questions: 100
+    performance_summary: |
+      - 300 students: Very low scores (mostly 0) and extremely fast times (0-2s per question).
+      - 100 students: Approx. 50% questions correct.
+      - 100 students: Mixed scores with varied time.
+
+  - filename: test_case_scenario_5_all_perfect_high_volume.json
+    description: "High volume test with 50 students, all answering 10 original questions perfectly."
+    students: 50
+    questions: 10 (original set)
+    performance_summary: "All students achieve perfect scores on all questions."
+
+  - filename: test_case_scenario_6_all_zero_high_volume.json
+    description: "High volume test with 50 students, all scoring zero on 10 original questions with very fast completion times."
+    students: 50
+    questions: 10 (original set)
+    performance_summary: "All students score 0 on all questions, taking 0-5 seconds per question."
+
+  - filename: test_case_scenario_7_single_question_many_students.json
+    description: "Scenario testing many students (100) on a single question with varied outcomes."
+    students: 100
+    questions: 1
+    performance_summary: |
+      - 20 students: Correct answer.
+      - 30 students: Incorrect answer, very fast time.
+      - 50 students: Mixed scores/time (effectively correct or incorrect for a single question).
+
+  - filename: test_case_scenario_8_mixed_performance_50q.json
+    description: "Scenario with 50 students and 50 questions, primarily normal performance with a small group of very poor performers."
+    students: 50
+    questions: 50
+    performance_summary: |
+      - 45 students: 'Normal' mixed scores and varied time.
+      - 5 students: Very low scores (mostly 0) and extremely fast times (0-2s per question).
+
+  - filename: test_case_scenario_9_all_zero_low_volume.json
+    description: "Low volume test with 10 students, all scoring zero on 10 original questions with very fast completion times."
+    students: 10
+    questions: 10 (original set)
+    performance_summary: "All students score 0 on all questions, taking 0-5 seconds per question."

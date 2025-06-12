@@ -293,7 +293,11 @@ def get_time_spent_by_topic_subtopic_complexity_type(df: pd.DataFrame) -> Dict:
                     
                     # Calculate the total time spent
                     if not combo_df.empty:
-                        total_time = int(combo_df['time_taken'].sum())
+                        time_sum = combo_df['time_taken'].sum()
+                        if pd.isna(time_sum):
+                            total_time = np.nan
+                        else:
+                            total_time = int(time_sum)
                     else:
                         total_time = np.nan
                     
@@ -373,7 +377,7 @@ def sort_time_spent_by_topic_subtopic(time_spent_dict: Dict) -> List:
         for subtopic, time_spent in subtopics.items():
             time_spent_list.append((time_spent, topic, subtopic))
 
-    time_spent_list.sort(reverse=False)
+    time_spent_list.sort(reverse=True)
 
     sorted_topic_subtopics = [(topic, subtopic) for time_spent, topic, subtopic in time_spent_list]
 

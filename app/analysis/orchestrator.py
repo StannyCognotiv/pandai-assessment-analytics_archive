@@ -1,6 +1,7 @@
 from datetime import datetime
 import os
 import sys
+import shutil
 from analysis.section_one import generate_section_one
 from analysis.section_two import generate_section_two
 from analysis.section_three import generate_section_three
@@ -50,7 +51,7 @@ class AnalysisOrchestrator:
     
     def cleanup_tmp_dir(self):
         if os.path.exists(self.tmp_dir_name):
-            os.system(f"rm -rf {self.tmp_dir_name}")
+            shutil.rmtree(self.tmp_dir_name)
 
     def orchestrate_analysis(self):
         try:
@@ -97,7 +98,7 @@ class AnalysisOrchestrator:
                 test_id = self.data["test_id"]
                 combined_dict = load_json(f"{self.tmp_dir_name}/learners/{user_id}/combined_dict.json")
 
-                section_two_figures = get_section2_figures(section_two_dict, res["user_id"]) 
+                section_two_figures, section_two_text = get_section2_figures(section_two_dict, res["user_id"]) 
                 convert_figs_to_png(section_two_figures, f"{self.tmp_dir_name}/learners/{user_id}")
 
                 user_report_path = generate_single_report(f"{self.tmp_dir_name}/common", 
@@ -109,7 +110,8 @@ class AnalysisOrchestrator:
                                                           test_id, 
                                                           combined_dict,
                                                           "static/report_template.docx",
-                                                          f"{self.tmp_dir_name}/report_output")
+                                                          f"{self.tmp_dir_name}/report_output",
+                                                          section_two_text)
 
                 s3_key = upload_report_to_s3(user_report_path, user_id, test_id, test_assignment_id, datetime_generated)
                 

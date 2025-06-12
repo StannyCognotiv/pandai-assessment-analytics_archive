@@ -1,0 +1,214 @@
+section_one:
+  expertise_mapping:
+    low_rem:
+      en: "Low\nRemember"
+      vi: "Thấp\nGhi nhớ"
+    low_apply:
+      en: "Low\nApply"
+      vi: "Thấp\nVận dụng"
+    low_eval:
+      en: "Low\nEvaluate"
+      vi: "Thấp\nĐánh giá"
+    med_rem:
+      en: "Medium\nRemember"
+      vi: "Trung bình\nGhi nhớ"
+    med_apply:
+      en: "Medium\nApply"
+      vi: "Trung bình\nVận dụng"
+    med_eval:
+      en: "Medium\nEvaluate"
+      vi: "Trung bình\nĐánh giá"
+    hi_rem:
+      en: "High\nRemember"
+      vi: "Cao\nGhi nhớ"
+    hi_apply:
+      en: "High\nApply"
+      vi: "Cao\nVận dụng"
+    hi_eval:
+      en: "High\nEvaluate"
+      vi: "Cao\nĐánh giá"
+
+  perf_by_topic_title:
+    en: "Performance Analysis by Topic"
+    vi: "Phân tích hiệu suất theo chủ đề"
+  no_data_perf_by_topic:
+    en: "No data available for Performance Analysis by Topic."
+    vi: "Không có dữ liệu cho Phân tích hiệu suất theo chủ đề."
+  axis_label_topic:
+    en: "Topic"
+    vi: "Chủ đề"
+  axis_label_score_percent:
+    en: "Score (%)"
+    vi: "Điểm (%)"
+  data_label_na:
+    en: "N/A"
+    vi: "Không có"
+
+  best_worst_no_data:
+    en: "N/A"
+    vi: "Không có dữ liệu"
+  best_worst_score_prefix:
+    en: " - Score "
+    vi: " - Điểm "
+
+  perf_by_topic_subtopic_title:
+    en: "Performance Analysis by Topic and Subtopic"
+    vi: "Phân tích hiệu suất theo chủ đề và tiểu nội dung"
+  no_data_perf_by_topic_subtopic:
+    en: "No data available for Performance Analysis by Topic and Subtopic."
+    vi: "Không có dữ liệu cho Phân tích hiệu suất theo chủ đề và tiểu nội dung."
+  axis_label_subtopic:
+    en: "Subtopic"
+    vi: "Chủ đề phụ"
+  legend_title_topic:
+    en: "Topic"
+    vi: "Chủ đề"
+
+  perf_by_complexity_title:
+    en: "Performance Analysis by Cognitive Complexity Level"
+    vi: "Phân tích hiệu suất theo mức độ phức hợp của nhận thức"
+  cbar_label_percent_correct:
+    en: "Percent Correct"
+    vi: "Phần trăm chính xác"
+  axis_label_topic_subtopic_combined:
+    en: "[Topic] & Subtopic"
+    vi: "[Chủ đề] & Tiểu nội dung"
+  axis_label_complexity_type:
+    en: "Complexity & Type"
+    vi: "Độ phức hợp & Loại"
+
+  time_by_topic_title:
+    en: "Time Spent by Topic"
+    vi: "Thời gian theo chủ đề"
+  no_data_time_by_topic:
+    en: "No data available for Time Spent by Topic."
+    vi: "Không có dữ liệu cho Thời gian theo chủ đề."
+  axis_label_time_spent_mins:
+    en: "Time Spent (Mins)"
+    vi: "Thời gian sử dụng (phút)"
+
+  time_by_topic_subtopic_title:
+    en: "Time Spent by Topic and Subtopic"
+    vi: "Thời gian theo chủ đề và tiểu nội dung"
+  no_data_time_by_topic_subtopic:
+    en: "No data available for Time Spent by Topic and Subtopic."
+    vi: "Không có dữ liệu cho Thời gian theo chủ đề và tiểu nội dung."
+
+  time_by_complexity_title:
+    en: "Time Spent by Cognitive Complexity Level"
+    vi: "Thời gian sử dụng theo mức độ phức hợp của nhận thức"
+  cbar_label_time_spent_mins:
+    en: "Time Spent (Mins)"
+    vi: "Thời gian sử dụng (phút)"
+
+  awareness_bands_title:
+    en: "Awareness Bands"
+    vi: "Dải nhận thức"
+  axis_label_score:
+    en: "Score"
+    vi: "Điểm"
+  axis_label_student_count:
+    en: "Student Count"
+    vi: "Số lượng học sinh"
+  awareness_band_low:
+    en: "Low"
+    vi: "Thấp"
+  awareness_band_medium:
+    en: "Medium"
+    vi: "Trung bình"
+  awareness_band_high:
+    en: "High"
+    vi: "Cao"
+  awareness_band_very_high:
+    en: "Very High"
+    vi: "Rất cao"
+
+  topic_bands_table_title:
+    en: "Topic Performance Bands (%)"
+    vi: "Dải hiệu suất chủ đề (%)"
+  table_header_low_percent:
+    en: "Low (%)"
+    vi: "Thấp (%)"
+  table_header_medium_percent:
+    en: "Medium (%)"
+    vi: "Trung bình (%)"
+  table_header_high_percent:
+    en: "High (%)"
+    vi: "Cao (%)"
+  table_header_very_high_percent:
+    en: "Very High (%)"
+    vi: "Rất cao (%)"
+
+  topic_bands_string_no_data:
+    en: "No data available for topic bands."
+    vi: "Không có dữ liệu cho các dải chủ đề."
+
+section_two:
+  no_data_topic_performance:
+    en: "No data available for Topic Performance."
+    vi: "Không có dữ liệu cho hiệu suất chủ đề."
+  no_valid_topic_data_to_display:
+    en: "No valid topic data to display."
+    vi: "Không có dữ liệu chủ đề hợp lệ để hiển thị."
+  no_valid_distribution_data_to_plot:
+    en: "No valid distribution data to plot."
+    vi: "Không có dữ liệu phân phối hợp lệ để vẽ biểu đồ."
+  user_performance_label:
+    en: "User's Performance"
+    vi: "Hiệu suất của người dùng"
+
+  comp_score_by_topic_title:
+    en: "Comparison of Score by Topic"
+    vi: "So sánh điểm số theo chủ đề"
+  comp_time_by_topic_title:
+    en: "Comparison of Time Spent by Topic"
+    vi: "So sánh thời gian theo chủ đề"
+
+  no_data_subtopic_performance:
+    en: "No data available for Subtopic Performance."
+    vi: "Không có dữ liệu cho hiệu suất tiểu nội dung."
+  no_valid_subtopic_data_to_display:
+    en: "No valid subtopic data to display."
+    vi: "Không có dữ liệu tiểu nội dung hợp lệ để hiển thị."
+  no_valid_dist_data_subtopics:
+    en: "No valid distribution data to plot for subtopics."
+    vi: "Không có dữ liệu phân phối hợp lệ để vẽ biểu đồ cho tiểu nội dung."
+  comp_score_by_subtopic_title:
+    en: "Comparison of Score by Subtopic"
+    vi: "So sánh điểm số theo tiểu nội dung"
+  comp_time_by_subtopic_title:
+    en: "Comparison of Time Spent by Subtopic"
+    vi: "So sánh thời gian theo tiểu nội dung"
+
+  error_invalid_test_dist_data:
+    en: "Invalid or missing test distribution data (mean/std_dev)."
+    vi: "Dữ liệu phân phối thử nghiệm không hợp lệ hoặc bị thiếu (mean/std_dev)."
+  error_user_data_not_found_template: # Key for string that needs formatting
+    en: "User data for ID '{user_id_str}' not found or incomplete."
+    vi: "Không tìm thấy hoặc không đầy đủ dữ liệu người dùng cho ID '{user_id_str}'."
+  error_invalid_data_types:
+    en: "Invalid data types for mean, std_dev, or user score/percentile."
+    vi: "Kiểu dữ liệu không hợp lệ cho mean, std_dev, điểm người dùng hoặc percentile."
+  normal_dist_curve_label:
+    en: "Normal Distribution Curve"
+    vi: "Đường cong phân phối chuẩn"
+  user_percentile_label_template: # Key for string that needs formatting
+    en: "User's Percentile: {user_percentile}%"
+    vi: "Phần trăm của người dùng: {user_percentile}%"
+  user_performance_value_label_template: # Key for string that needs formatting
+    en: "User's Performance: {user_score:.1f}"
+    vi: "Hiệu suất của người dùng: {user_score:.1f}"
+
+  dist_of_score_title:
+    en: "Distribution of Score"
+    vi: "Phân phối điểm số"
+  dist_of_time_spent_title:
+    en: "Distribution of Time Spent"
+    vi: "Phân phối thời gian sử dụng"
+
+  notice_title:
+    en: "\nImportant: " 
+    vi: "\nQuan trọng: "
+  notice_info:
+    en: "Since your test cluster included fewer than 30 students, this analysis is based on a smaller group than statistically recommended. While this gives you a useful picture of how you're doing, the specific percentile numbers are less precise than they would be with a larger group.\nFocus on the overall patterns - whether you're performing above, at, or below the group average - rather than the exact percentile numbers.\n"
+    vi: "Vì nhóm thi của bạn có ít hơn 30 học sinh, phân tích này dựa trên một nhóm nhỏ hơn so với khuyến nghị thống kê. Mặc dù điều này cho bạn cái nhìn tổng quan hữu ích về kết quả của mình, các con số phần trăm cụ thể sẽ kém chính xác hơn so với khi có nhóm lớn hơn.\nHãy tập trung vào các xu hướng tổng thể - bạn đang thể hiện ở mức trên, ngang bằng, hay dưới mức trung bình của nhóm - thay vì chú ý đến các con số phần trăm chính xác.\n"

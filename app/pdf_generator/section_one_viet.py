@@ -71,30 +71,44 @@ def visualise_percent_correct_by_topic(input_data):
     Visualizes Percent Correct by topic as a bar chart.
     """
     # Process both data sources at once and create a single DataFrame
-    score_data = []
-    marks_data = []
+    # Create a unified DataFrame from input_data
+    if not input_data or "by_topic" not in input_data or not input_data.get("by_topic"):
+        # If by_topic is missing or empty, df will be empty.
+        df = pd.DataFrame(columns=["Topic", "Percent Correct", "Total", "Obtained"])
+    else:
+        combined_data = []
+        # Ensure by_topic_values exists for .get(), default to empty dict if not present
+        by_topic_values_data = input_data.get("by_topic_values", {})
 
-    # Process percent correct data
-    for topic, percent_correct in input_data["by_topic"].items():
-            score_data.append({
+        for topic, percent_correct_raw in input_data["by_topic"].items():
+            # Scale to 0-100, keep as NaN if raw is NaN
+            percent_correct_scaled = (percent_correct_raw * 100) if pd.notna(percent_correct_raw) else np.nan
+            
+            topic_values = by_topic_values_data.get(topic, {}) # Get values for current topic, or empty dict
+            total_score = topic_values.get('total', np.nan) # Default to NaN if 'total' is missing
+            obtained_score = topic_values.get('obtained', np.nan) # Default to NaN if 'obtained' is missing
+            
+            combined_data.append({
                 "Topic": topic,
-                "Percent Correct": percent_correct * 100
+                "Percent Correct": percent_correct_scaled,
+                "Total": total_score,
+                "Obtained": obtained_score
             })
+        df = pd.DataFrame(combined_data)
+    # df is now prepared or empty
 
-    # Process raw values data
-    for topic, values in input_data["by_topic_values"].items():
-            marks_data.append({
-                "Topic": topic,
-                "Total": values['total'],
-                "Obtained": values['obtained']
-            })
-
-    # Convert to DataFrames
-    score_df = pd.DataFrame(score_data)
-    marks_df = pd.DataFrame(marks_data)
-
-    # Merge the DataFrames
-    df = score_df.merge(marks_df, how='left', on=['Topic'])
+    # Handle empty DataFrame case before sorting and plotting
+    if df.empty:
+        fig, ax = plt.subplots(figsize=(12, 4))
+        ax.text(0.5, 0.5, "Không có dữ liệu cho Phân tích hiệu suất theo chủ đề.", # Vietnamese translation
+                horizontalalignment='center', verticalalignment='center', fontsize=12, color='gray')
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_title('Phân tích hiệu suất theo chủ đề', fontsize=16) # Keep title consistent
+        plt.tight_layout()
+        fig = plt.gcf()
+        plt.close(fig)
+        return fig
 
     # Sort by Topic for consistent display
     df_sorted = df.sort_values('Topic', ascending=False)
@@ -105,29 +119,42 @@ def visualise_percent_correct_by_topic(input_data):
     # Create horizontal bars with default colors
     bars = []
     for i, (_, row) in enumerate(df_sorted.iterrows()):
-        bar = ax.barh(row['Topic'], 
-                    row['Percent Correct'], 
-                    alpha=0.8,
-                    edgecolor='black',
-                    label=row['Topic'])
-        bars.extend(bar)
+        # Plot bar at 0 height if 'Percent Correct' is NaN, otherwise use the value
+        plot_height = row['Percent Correct'] if pd.notna(row['Percent Correct']) else 0
+        
+        bar_container = ax.barh(row['Topic'],
+                                plot_height,
+                                alpha=0.8,
+                                edgecolor='black',
+                                label=row['Topic'])
+        bars.extend(bar_container) # bar_container is a BarContainer, extend appends its patches
 
     # Add data labels with percentage and obtained/total
-    for i, (bar, (_, row)) in enumerate(zip(bars, df_sorted.iterrows())):
-        label_text = f"{row['Percent Correct']:.1f}% ({row['Obtained']:.0f}/{row['Total']:.0f})"
+    for i, (bar_patch, (_, row)) in enumerate(zip(bars, df_sorted.iterrows())): # bar_patch is an individual bar Rectangle
+        pc_val = row['Percent Correct']
+        obt_val = row['Obtained']
+        tot_val = row['Total']
 
-        # Get the width of the bar
-        width = bar.get_width()
-        y_val = bar.get_y() + bar.get_height()/2
+        if pd.isna(pc_val):
+            label_text = "N/A" # Or Vietnamese equivalent like "Không có"
+        else:
+            # Ensure obtained and total are numbers for formatting, default to 0 if NaN
+            obt_display = obt_val if pd.notna(obt_val) else 0
+            tot_display = tot_val if pd.notna(tot_val) else 0
+            label_text = f"{pc_val:.1f}% ({obt_display:.0f}/{tot_display:.0f})"
         
-        # Set threshold for when to place text inside the bar (e.g., when bar > 80%)
-        if width > 80:
-            # Place text inside the bar, near the right end
-            ax.text(width - 2, y_val, label_text, va='center', ha='right', 
+        width = bar_patch.get_width() # Use bar_patch
+        y_val = bar_patch.get_y() + bar_patch.get_height() / 2 # Use bar_patch
+        
+        # Set threshold for when to place text inside the bar
+        # Only place inside if it's a valid, non-NaN bar and width > 80
+        if pd.notna(pc_val) and width > 80:
+            ax.text(width - 2, y_val, label_text, va='center', ha='right',
                     fontweight='bold', fontsize=9)
         else:
-            # Place text outside the bar as before
-            ax.text(width + 1, y_val, label_text, va='center', 
+            # Place text outside for smaller bars or N/A labels
+            # For N/A, width is 0, so width + 1 is 1.
+            ax.text(width + 1, y_val, label_text, va='center',
                     fontweight='bold', fontsize=9)
             
         # ax.text(bar.get_width() + 1, 
@@ -147,46 +174,56 @@ def visualise_percent_correct_by_topic(input_data):
     ax.grid(axis='x', linestyle='--', alpha=0.7)
 
     plt.tight_layout()
-    return plt.gcf()
+    fig = plt.gcf()
+    plt.close(fig)
+    return fig
 
 
 def format_best_and_worst_topic_to_string(input_data):
     """
     Format best and worst topic by Percent Correct into string.
     """
-    # Process both data sources at once and create a single DataFrame
-    score_data = []
-    marks_data = []
+    # Create a unified DataFrame from input_data
+    if not input_data or "by_topic" not in input_data or not input_data.get("by_topic"):
+        # If by_topic is missing or empty, return N/A for best/worst
+        return {"best_subject": "Không có dữ liệu", "worst_subject": "Không có dữ liệu"} # Vietnamese
 
-    # Process percent correct data
-    for topic, percent_correct in input_data["by_topic"].items():
-            score_data.append({
-                "Topic": topic,
-                "Percent Correct": percent_correct * 100
-            })
+    combined_data = []
+    # Ensure by_topic_values exists for .get(), default to empty dict if not present
+    by_topic_values_data = input_data.get("by_topic_values", {})
 
-    # Process raw values data
-    for topic, values in input_data["by_topic_values"].items():
-            marks_data.append({
-                "Topic": topic,
-                "Total": values['total'],
-                "Obtained": values['obtained']
-            })
+    for topic, percent_correct_raw in input_data["by_topic"].items():
+        # Scale to 0-100, keep as NaN if raw is NaN
+        percent_correct_scaled = (percent_correct_raw * 100) if pd.notna(percent_correct_raw) else np.nan
+        
+        topic_values = by_topic_values_data.get(topic, {}) # Get values for current topic, or empty dict
+        total_score = topic_values.get('total', np.nan) # Default to NaN if 'total' is missing
+        obtained_score = topic_values.get('obtained', np.nan) # Default to NaN if 'obtained' is missing
+        
+        combined_data.append({
+            "Topic": topic,
+            "Percent Correct": percent_correct_scaled,
+            "Total": total_score,
+            "Obtained": obtained_score
+        })
+    df = pd.DataFrame(combined_data)
 
-    # Convert to DataFrames
-    score_df = pd.DataFrame(score_data)
-    marks_df = pd.DataFrame(marks_data)
-
-    # Merge the DataFrames
-    df = score_df.merge(marks_df, how='left', on=['Topic'])
+    # Handle case where DataFrame is created but might be empty after filtering,
+    # or if all 'Percent Correct' values are NaN.
+    if df.empty or df['Percent Correct'].isna().all():
+        return {"best_subject": "Không có dữ liệu", "worst_subject": "Không có dữ liệu"} # Vietnamese
 
     result = {}
     # Find the index of the best and worst subjects based on Percent Correct
+    # idxmax/idxmin skip NaNs by default.
     best_idx = df['Percent Correct'].idxmax()
-    best_subject = f"{df.loc[best_idx, 'Topic']} - Điểm {df.loc[best_idx, 'Percent Correct']:.1f}% ({df.loc[best_idx, 'Obtained']:.1f}/{df.loc[best_idx, 'Total']:.1f})"
+    best_row = df.loc[best_idx]
+    best_subject = f"{best_row['Topic']} - Điểm {best_row['Percent Correct']:.1f}% ({best_row['Obtained']:.1f}/{best_row['Total']:.1f})"
     result['best_subject'] = best_subject
+
     worst_idx = df['Percent Correct'].idxmin()
-    worst_subject = f"{df.loc[worst_idx, 'Topic']} - Điểm {df.loc[worst_idx, 'Percent Correct']:.1f}% ({df.loc[worst_idx, 'Obtained']:.1f}/{df.loc[worst_idx, 'Total']:.1f})"
+    worst_row = df.loc[worst_idx]
+    worst_subject = f"{worst_row['Topic']} - Điểm {worst_row['Percent Correct']:.1f}% ({worst_row['Obtained']:.1f}/{worst_row['Total']:.1f})"
     result['worst_subject'] = worst_subject
 
     return result
@@ -197,35 +234,48 @@ def visualise_percent_correct_by_topic_and_subtopic(input_data):
     Visualizes Percent Correct by topic and subtopic as a grouped bar chart,
     with each group individually sorted in descending order.
     """
-    # Process both data sources at once and create a single DataFrame
-    score_data = []
-    marks_data = []
+    # Create a unified DataFrame from input_data
+    if (not input_data
+        or "by_topic_and_subtopic" not in input_data
+        or not input_data.get("by_topic_and_subtopic")):
+        # If key data is missing or empty, df will be empty.
+        df = pd.DataFrame(columns=["Topic", "Subtopic", "Percent Correct", "Total", "Obtained"])
+    else:
+        combined_data = []
+        # Ensure by_topic_and_subtopic_values exists, default to empty dict
+        by_topic_subtopic_values_data = input_data.get("by_topic_and_subtopic_values", {})
 
-    # Process percent correct data
-    for topic, subtopics in input_data["by_topic_and_subtopic"].items():
-        for subtopic, percent_correct in subtopics.items():
-            score_data.append({
-                "Topic": topic,
-                "Subtopic": subtopic,
-                "Percent Correct": percent_correct * 100
-            })
+        for topic, subtopics_pc in input_data["by_topic_and_subtopic"].items():
+            topic_values_data = by_topic_subtopic_values_data.get(topic, {}) # Values for current topic
+            for subtopic, percent_correct_raw in subtopics_pc.items():
+                percent_correct_scaled = (percent_correct_raw * 100) if pd.notna(percent_correct_raw) else np.nan
+                
+                subtopic_values = topic_values_data.get(subtopic, {}) # Values for current subtopic
+                total_score = subtopic_values.get('total', np.nan)
+                obtained_score = subtopic_values.get('obtained', np.nan)
+                
+                combined_data.append({
+                    "Topic": topic,
+                    "Subtopic": subtopic,
+                    "Percent Correct": percent_correct_scaled,
+                    "Total": total_score,
+                    "Obtained": obtained_score
+                })
+        df = pd.DataFrame(combined_data)
+    # df is now prepared or empty
+    # Handle empty DataFrame case before sorting and plotting
+    if df.empty:
+        fig, ax = plt.subplots(figsize=(12, 8))
+        ax.text(0.5, 0.5, "Không có dữ liệu cho Phân tích hiệu suất theo chủ đề và tiểu nội dung.", # Vietnamese
+                horizontalalignment='center', verticalalignment='center', fontsize=12, color='gray')
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_title('Phân tích hiệu suất theo chủ đề và tiểu nội dung', fontsize=16) # Vietnamese
+        plt.tight_layout()
+        fig = plt.gcf()
+        plt.close(fig)
+        return fig
 
-    # Process raw values data
-    for topic, subtopics in input_data["by_topic_and_subtopic_values"].items():
-        for subtopic, values in subtopics.items():
-            marks_data.append({
-                "Topic": topic,
-                "Subtopic": subtopic,
-                "Total": values['total'],
-                "Obtained": values['obtained']
-            })
-
-    # Convert to DataFrames
-    score_df = pd.DataFrame(score_data)
-    marks_df = pd.DataFrame(marks_data)
-
-    # Merge the DataFrames and sort each group (topic) individually by percent correct
-    df = score_df.merge(marks_df, how='left', on=['Topic', 'Subtopic'])
     df_sorted = df.sort_values(by=["Topic", "Subtopic"], ascending=[False, False])
 
     # Create figure
@@ -246,25 +296,33 @@ def visualise_percent_correct_by_topic_and_subtopic(input_data):
         labels.extend([sub for sub in sub_df["Subtopic"]])
         # labels.extend([f"{topic} | {sub}" for sub in sub_df["Subtopic"]])
 
-        bars = ax.barh(y_vals, sub_df["Percent Correct"], label=topic, alpha=0.8, edgecolor="black")
-        bar_containers.append((topic, bars))
+        # Plot bar at 0 height if 'Percent Correct' is NaN, otherwise use the value
+        plot_heights = sub_df['Percent Correct'].apply(lambda x: x if pd.notna(x) else 0)
+        
+        bar_collection = ax.barh(y_vals, plot_heights, label=topic, alpha=0.8, edgecolor="black")
+        bar_containers.append((topic, bar_collection))
 
         # Add custom labels with percentage and marks
-        for i, (bar, y_val) in enumerate(zip(bars, y_vals)):
+        for i, (bar_patch, y_val) in enumerate(zip(bar_collection, y_vals)): # Iterate over individual bar patches
             row = sub_df.iloc[i]
-            label_text = f"{row['Percent Correct']:.1f}% ({row['Obtained']:.0f}/{row['Total']:.0f})"
+            pc_val = row['Percent Correct']
+            obt_val = row['Obtained']
+            tot_val = row['Total']
 
-            # Get the width of the bar
-            width = bar.get_width()
-
-            # Set threshold for when to place text inside the bar (e.g., when bar > 80%)
-            if width > 80:
-                # Place text inside the bar, near the right end
-                ax.text(width - 2, y_val, label_text, va='center', ha='right', 
+            if pd.isna(pc_val):
+                label_text = "N/A" # Or Vietnamese "Không có"
+            else:
+                obt_display = obt_val if pd.notna(obt_val) else 0
+                tot_display = tot_val if pd.notna(tot_val) else 0
+                label_text = f"{pc_val:.1f}% ({obt_display:.0f}/{tot_display:.0f})"
+            
+            width = bar_patch.get_width()
+            
+            if pd.notna(pc_val) and width > 80:
+                ax.text(width - 2, y_val, label_text, va='center', ha='right',
                         fontweight='bold', fontsize=9)
             else:
-                # Place text outside the bar as before
-                ax.text(width + 1, y_val, label_text, va='center', 
+                ax.text(width + 1, y_val, label_text, va='center',
                         fontweight='bold', fontsize=9)
 
         current_y += len(sub_df) + 1  # Add spacing between groups
@@ -286,7 +344,9 @@ def visualise_percent_correct_by_topic_and_subtopic(input_data):
     plt.grid(axis='x', linestyle='--', alpha=0.7)
 
     plt.tight_layout()
-    return plt.gcf()
+    fig = plt.gcf()
+    plt.close(fig)
+    return fig
 
 
 def visualise_percent_correct_by_complexity_and_type(data):
@@ -300,13 +360,6 @@ def visualise_percent_correct_by_complexity_and_type(data):
     df = df.replace([None, 'None', 'NaN', 'nan'], np.nan).infer_objects(copy=False)
     df = df.sort_index()
 
-
-    df = df.apply(pd.to_numeric, errors='coerce')  # ensure all data is numeric
-    df = df.fillna(0)  # handle NaN values if any
-
-    print("DEBUG visualise_percent_correct_by_complexity_and_type")
-    print(df)
-
     plt.figure(figsize=(12, 8))
     sns.heatmap(df, annot=True, cmap='coolwarm_r', cbar_kws={'label': "Phần trăm chính xác"})
     plt.title("Phân tích hiệu suất theo mức độ phức hợp của nhận thức", fontsize=16)
@@ -315,30 +368,56 @@ def visualise_percent_correct_by_complexity_and_type(data):
     plt.xlabel("Độ phức hợp & Loại", fontsize=12)
     plt.xticks(rotation=0)
     plt.tight_layout()
-
-    return plt.gcf()  # Return the current figure
+    fig = plt.gcf()
+    plt.close(fig)
+    return fig  # Return the current figure
 
 
 def visualise_time_spent_by_topic(input_data):
     """
     Visualizes Time Spent by topic as a bar chart.
     """
-    # Process both data sources at once and create a single DataFrame
+    # Check for empty input_data or empty "by_topic" dictionary
+    if not input_data or "by_topic" not in input_data or not input_data.get("by_topic"):
+        fig, ax = plt.subplots(figsize=(12, 4))
+        ax.text(0.5, 0.5, "Không có dữ liệu cho Thời gian theo chủ đề.", # Vietnamese
+                horizontalalignment='center', verticalalignment='center', fontsize=12, color='gray')
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_title('Thời gian theo chủ đề', fontsize=16) # Vietnamese
+        plt.tight_layout()
+        fig = plt.gcf()
+        plt.close(fig)
+        return fig
+
     time_data = []
-
-    # Process percent correct data
-    for topic, time_spent in input_data["by_topic"].items():
-            time_data.append({
-                "Topic": topic,
-                "Time Spent": time_spent
-            })
-
-    # Convert to DataFrames
+    for topic, time_spent_raw in input_data["by_topic"].items():
+        time_data.append({
+            "Topic": topic,
+            "Time Spent": time_spent_raw if pd.notna(time_spent_raw) else np.nan # Ensure NaNs are preserved
+        })
     df = pd.DataFrame(time_data)
+
+    # Additional check if df is empty after processing (e.g., if input_data["by_topic"] was an empty dict)
+    if df.empty: # Should be caught by the first check, but good for robustness
+        fig, ax = plt.subplots(figsize=(12, 4))
+        ax.text(0.5, 0.5, "Không có dữ liệu cho Thời gian theo chủ đề.", # Vietnamese
+                horizontalalignment='center', verticalalignment='center', fontsize=12, color='gray')
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_title('Thời gian theo chủ đề', fontsize=16) # Vietnamese
+        plt.tight_layout()
+        fig = plt.gcf()
+        plt.close(fig)
+        return fig
 
     # Sort by Topic for consistent display
     df_sorted = df.sort_values('Topic', ascending=False)
-    x_max = df_sorted["Time Spent"].max()
+    # Handle cases where all 'Time Spent' might be NaN, which would make x_max NaN
+    if df_sorted["Time Spent"].notna().any():
+        x_max = df_sorted[df_sorted["Time Spent"].notna()]["Time Spent"].max()
+    else: # All values are NaN or df is empty (though covered above)
+        x_max = 1 # Default x_max if no valid data to prevent errors, plot will show N/A
 
     # Create figure and axis for horizontal orientation
     fig, ax = plt.subplots(figsize=(12, 4))
@@ -346,20 +425,30 @@ def visualise_time_spent_by_topic(input_data):
     # Create horizontal bars with default colors
     bars = []
     for i, (_, row) in enumerate(df_sorted.iterrows()):
-        bar = ax.barh(row['Topic'], 
-                    row['Time Spent'], 
-                    alpha=0.8,
-                    edgecolor='black',
-                    label=row['Topic'])
-        bars.extend(bar)
+        # Plot bar at 0 height if 'Time Spent' is NaN, otherwise use the value
+        plot_height = row['Time Spent'] if pd.notna(row['Time Spent']) else 0
+        
+        bar_container = ax.barh(row['Topic'],
+                                plot_height,
+                                alpha=0.8,
+                                edgecolor='black',
+                                label=row['Topic'])
+        bars.extend(bar_container) # bar_container is a BarContainer
 
     # Add data labels with dynamic positioning
-    for i, (bar, (_, row)) in enumerate(zip(bars, df_sorted.iterrows())):
-        label_text = f"{row['Time Spent']:.1f}"
-        width = bar.get_width()
+    for i, (bar_patch, (_, row)) in enumerate(zip(bars, df_sorted.iterrows())): # bar_patch is an individual bar Rectangle
+        ts_val = row['Time Spent']
 
-        # Dynamic positioning logic
-        if width > 0.8 * x_max:  # If bar is longer than x% of the chart width
+        if pd.isna(ts_val):
+            label_text = "N/A" # Or Vietnamese "Không có"
+        else:
+            label_text = f"{ts_val:.1f}"
+        
+        width = bar_patch.get_width()
+
+        # Dynamic positioning logic, ensure x_max is not 0 to avoid division by zero if all values are 0
+        # and ensure ts_val is not NaN for positioning inside the bar
+        if pd.notna(ts_val) and x_max > 0 and width > 0.8 * x_max :
             # Place text inside the bar near the end
             x_pos = width - (0.07 * x_max)  # x% padding from end
             color = 'black'  # Use white text for inside dark bars
@@ -369,7 +458,7 @@ def visualise_time_spent_by_topic(input_data):
             color = 'black'
 
         ax.text(x_pos, 
-                bar.get_y() + bar.get_height()/2, 
+                bar_patch.get_y() + bar_patch.get_height()/2,
                 label_text, 
                 va='center', 
                 fontweight='bold',  # Make text bold
@@ -386,7 +475,9 @@ def visualise_time_spent_by_topic(input_data):
     ax.grid(axis='x', linestyle='--', alpha=0.7)
 
     plt.tight_layout()
-    return plt.gcf()
+    fig = plt.gcf()
+    plt.close(fig)
+    return fig
 
 
 # def visualise_time_spent_by_topic_and_subtopic(data):
@@ -446,18 +537,52 @@ def visualise_time_spent_by_topic_and_subtopic(input_data):
     Visualizes time spent by topic and subtopic as a grouped bar chart,
     with each group individually sorted in descending order.
     """
-    # Convert nested dictionary to DataFrame
+    # Check for empty or malformed input_data
+    if not input_data or not isinstance(input_data, dict):
+        fig, ax = plt.subplots(figsize=(12, 8))
+        ax.text(0.5, 0.5, "Không có dữ liệu cho Thời gian theo chủ đề và tiểu nội dung.", # Vietnamese
+                horizontalalignment='center', verticalalignment='center', fontsize=12, color='gray')
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_title('Thời gian theo chủ đề và tiểu nội dung', fontsize=16) # Vietnamese
+        plt.tight_layout()
+        fig = plt.gcf()
+        plt.close(fig)
+        return fig
+
     structured_data = []
     for topic, subtopics in input_data.items():
-        for subtopic, time_spent in subtopics.items():
-            structured_data.append([topic, subtopic, time_spent])
-
-    # Convert to DataFrame
+        if isinstance(subtopics, dict): # Ensure subtopics is a dictionary
+            for subtopic, time_spent_raw in subtopics.items():
+                structured_data.append([
+                    topic,
+                    subtopic,
+                    time_spent_raw if pd.notna(time_spent_raw) else np.nan # Preserve NaNs
+                ])
+        # else: skip this topic if subtopics is not a dict (or log a warning)
+    
     df = pd.DataFrame(structured_data, columns=["Topic", "Subtopic", "Time Spent"])
+
+    # Handle empty DataFrame case (e.g. if input_data was empty or all subtopics were not dicts)
+    if df.empty:
+        fig, ax = plt.subplots(figsize=(12, 8))
+        ax.text(0.5, 0.5, "Không có dữ liệu cho Thời gian theo chủ đề và tiểu nội dung.", # Vietnamese
+                horizontalalignment='center', verticalalignment='center', fontsize=12, color='gray')
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_title('Thời gian theo chủ đề và tiểu nội dung', fontsize=16) # Vietnamese
+        plt.tight_layout()
+        fig = plt.gcf()
+        plt.close(fig)
+        return fig
 
     # Sort each group (topic) individually by time spent
     df_sorted = df.sort_values(by=["Topic", "Subtopic"], ascending=[False, False])
-    x_max = df_sorted["Time Spent"].max()
+    # Handle cases where all 'Time Spent' might be NaN
+    if df_sorted["Time Spent"].notna().any():
+        x_max = df_sorted[df_sorted["Time Spent"].notna()]["Time Spent"].max()
+    else: # All values are NaN or df is empty
+        x_max = 1 # Default x_max if no valid data
 
     # Create figure
     fig, ax = plt.subplots(figsize=(12, 8))  # Adjusted figure size for horizontal orientation
@@ -477,31 +602,39 @@ def visualise_time_spent_by_topic_and_subtopic(input_data):
         labels.extend([sub for sub in sub_df["Subtopic"]])
         # labels.extend([f"{topic} | {sub}" for sub in sub_df["Subtopic"]])
 
-        bars = ax.barh(y_vals, sub_df["Time Spent"], label=topic, alpha=0.8, edgecolor="black")
-        bar_containers.append((topic, bars))
+        # Plot bar at 0 height if 'Time Spent' is NaN, otherwise use the value
+        plot_heights = sub_df['Time Spent'].apply(lambda x: x if pd.notna(x) else 0)
+
+        bar_collection = ax.barh(y_vals, plot_heights, label=topic, alpha=0.8, edgecolor="black")
+        bar_containers.append((topic, bar_collection))
 
         # Add custom labels with dynamic positioning and make them bold
-        for i, (bar, y_val) in enumerate(zip(bars, y_vals)):
-            value = sub_df["Time Spent"].iloc[i]
-            width = bar.get_width()
-            # x_max = ax.get_xlim()[1]  # Get the current x-axis limit
-
-            # Dynamic positioning logic
-            if width > 0.8 * x_max:  # If bar is longer than x% of the chart width
-                # Place text inside the bar near the end
-                x_pos = width - (0.07 * x_max)  # x% padding from end
-                color = 'black'  # Use white text for inside dark bars
+        for i, (bar_patch, y_val) in enumerate(zip(bar_collection, y_vals)): # Iterate over individual bar patches
+            row_data = sub_df.iloc[i]
+            ts_val = row_data["Time Spent"]
+            
+            if pd.isna(ts_val):
+                label_text = "N/A" # Or Vietnamese "Không có"
             else:
-                # Place text outside the bar
-                x_pos = width + (0.03 * x_max)  # x% padding from end of bar
+                label_text = f"{ts_val:.0f}" # Format as integer
+            
+            width = bar_patch.get_width()
+            
+            # Dynamic positioning logic, ensure x_max is not 0 and ts_val is not NaN
+            if pd.notna(ts_val) and x_max > 0 and width > 0.8 * x_max:
+                x_pos = width - (0.07 * x_max)
+                color = 'black'
+            else:
+                # For N/A (width is 0) or small bars, place text outside
+                x_pos = width + (0.03 * x_max)
                 color = 'black'
 
             ax.text(
-                x_pos,  # Position label with some padding after the bar
-                y_val,  # Y position aligned with the bar
-                f"{value:.0f}",  # Format as integer
-                va='center',  # Vertical alignment center
-                fontweight='bold',  # Make text bold
+                x_pos,
+                y_val,
+                label_text,
+                va='center',
+                fontweight='bold',
                 fontsize=9,
                 color=color
             )
@@ -526,8 +659,9 @@ def visualise_time_spent_by_topic_and_subtopic(input_data):
 
     plt.grid(axis='x', linestyle='--', alpha=0.7)  # Changed to x-axis for horizontal bars
     plt.tight_layout()
-
-    return plt.gcf()
+    fig = plt.gcf()
+    plt.close(fig)
+    return fig
 
 
 def visualise_time_spent_by_complexity_and_type(data):
@@ -560,7 +694,9 @@ def visualise_time_spent_by_complexity_and_type(data):
     plt.xlabel("Complexity Type")
 
     plt.tight_layout()
-    return plt.gcf()
+    fig = plt.gcf()
+    plt.close(fig)
+    return fig
 
 def visualise_awareness_bands(awareness_bands):
     """
@@ -622,7 +758,9 @@ def visualise_awareness_bands(awareness_bands):
     ax.legend()
     plt.grid(axis='x', linestyle='--', alpha=0.7)
     plt.tight_layout()
-    return plt.gcf()
+    fig = plt.gcf()
+    plt.close(fig)
+    return fig
 
 def visualise_topic_bands_table(topic_bands):
     """
@@ -658,7 +796,9 @@ def visualise_topic_bands_table(topic_bands):
         table[0, i].set_text_props(weight="bold")
 
     plt.title("Topic Bands Table", fontsize=14, fontweight="bold", pad=12)
-    return plt.gcf()
+    fig = plt.gcf()
+    plt.close(fig)
+    return fig
 
 
 def format_topic_bands_data_to_string(topic_bands):

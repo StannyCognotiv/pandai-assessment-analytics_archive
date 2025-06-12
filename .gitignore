@@ -7,3 +7,6 @@ app/analysis.ipynb
 app/temp.py
 app/tmp*
 tmp/
+app/static/static_data_functions
+app/debug_reports
+app/static/debug_reports
